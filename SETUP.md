@@ -107,7 +107,7 @@ It stores the secret, puts the final version live and pauses at "Conecta tu cuen
 
 Tell the user to, on a computer (the button isn't shown on phones):
 
-1. Open `<url>/login` and click **Log in with Instagram**.
+1. Open `<url>/login` and click **Iniciar sesión con Instagram**.
 2. Log in as the account they gave in step 1 and approve. On a Unified login app, Meta asks which assets to share: their business portfolio, the Facebook Page the Instagram account is linked to, and that Instagram account only. The first sign-in connects the account; any other Instagram account is turned away.
 
 If Meta shows an error instead, it names the cause (the redirect URL from step 5, or on an older Instagram-login app the tester invite). FewChat's own errors say what to fix ("Meta didn't share an Instagram account" = `business_management` is missing from the configuration). They can always get in with the password from `MY-SETUP.md` on the same page, then click **Connect Instagram** at the top left.

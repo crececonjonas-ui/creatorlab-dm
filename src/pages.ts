@@ -2,37 +2,40 @@
 import { BUSINESS, CONTACT_EMAIL, IG_HANDLE, SITE } from "./brand";
 import { FAVICON } from "./theme";
 
-const PRIVACY = `<h1>Privacy Policy</h1>
-<p>Last updated October 28, 2026.</p>
-<p>This app is operated by ${BUSINESS} (${SITE}) to manage Instagram direct messages and comments for the Instagram account @${IG_HANDLE}. It is not offered to other businesses or users.</p>
-<h2>What we collect</h2>
-<p>When you send a direct message to @${IG_HANDLE}, or comment on one of its posts, reels or live videos, we receive the message or comment text, your Instagram-scoped user ID, and your public username and name through the official Instagram API.</p>
-<h2>How we use it</h2>
-<p>Only to read and reply to your messages, and to send you the resource you asked for when your comment includes a keyword the account advertised (for example "Comment AI and I'll send you the guide"). Replies may be drafted by an AI model (Anthropic's Claude), and a person may review them before sending. We do not sell your data, use it for advertising, or share it with anyone else.</p>
-<h2>Retention</h2>
-<p>Conversation history is kept for as long as it is needed to continue the conversation, and is deleted on request.</p>
-<h2>Contact</h2>
-<p>${CONTACT_EMAIL}</p>`;
+const PRIVACY = `<h1>Política de privacidad</h1>
+<p>Última actualización: 28 de noviembre de 2026.</p>
+<p>Esta app la gestiona ${BUSINESS} (${SITE}) para administrar los mensajes directos y comentarios de Instagram de la cuenta @${IG_HANDLE}. No se ofrece a otras empresas ni usuarios.</p>
+<h2>Qué datos recogemos</h2>
+<p>Cuando envías un mensaje directo a @${IG_HANDLE}, o comentas en una de sus publicaciones, reels o directos, recibimos el texto del mensaje o comentario, tu ID de usuario de Instagram para esta app y tu nombre de usuario y nombre públicos, a través de la API oficial de Instagram.</p>
+<h2>Cómo los usamos</h2>
+<p>Solo para leer y responder a tus mensajes, y para enviarte el recurso que pediste cuando tu comentario incluye una palabra clave que la cuenta anunció (por ejemplo «Comenta GUIA y te mando la guía»). Las respuestas pueden redactarse con un modelo de IA (Claude, de Anthropic), y una persona puede revisarlas antes de enviarlas. No vendemos tus datos, no los usamos para publicidad ni los compartimos con nadie.</p>
+<h2>Conservación</h2>
+<p>El historial de conversación se guarda mientras sea necesario para continuar la conversación, y se borra si lo pides.</p>
+<h2>Contacto</h2>
+<p>${CONTACT_EMAIL}</p>
+<hr>
+<p><small>English summary: this app is operated by ${BUSINESS} to manage Instagram DMs and comments for @${IG_HANDLE}. It receives message and comment text, your Instagram-scoped ID, username and name through the official Instagram API, uses them only to reply and send the resource you asked for (replies may be drafted by AI), never sells or shares them, and deletes them on request: ${CONTACT_EMAIL}.</small></p>`;
 
-const DELETION = `<h1>Data Deletion</h1>
-<p>To delete everything this app has stored about you (your messages, username and ID), email ${CONTACT_EMAIL} from any address, or send the DM "delete my data" to @${IG_HANDLE}, and include your Instagram username. We delete it within 7 days and confirm by reply.</p>`;
+const DELETION = `<h1>Eliminación de datos</h1>
+<p>Para borrar todo lo que esta app guarda sobre ti (tus mensajes, nombre de usuario e ID), escribe a ${CONTACT_EMAIL} desde cualquier dirección, o envía el DM «borrar mis datos» a @${IG_HANDLE}, indicando tu usuario de Instagram. Lo borramos en un plazo de 7 días y te lo confirmamos.</p>
+<p><small>English: to delete your data, email ${CONTACT_EMAIL} or DM "delete my data" to @${IG_HANDLE} with your Instagram username. We delete it within 7 days and confirm by reply.</small></p>`;
 
-const TERMS = `<h1>Terms of Service</h1>
-<p>Last updated October 28, 2026.</p>
-<p>FewChat is an internal tool operated by ${BUSINESS} (${SITE}) for the Instagram account @${IG_HANDLE}. It is not offered to other businesses or users, and there is nothing to sign up for.</p>
-<p>If you message or comment on @${IG_HANDLE}, you may receive replies written or drafted with the help of AI and reviewed by a person. Replies are informational and are not professional, financial or legal advice. You can stop at any time by not replying, or ask a person to take over by saying so.</p>
-<p>Your data is handled as described in our <a href="/privacy">Privacy Policy</a>. To have it deleted, see <a href="/data-deletion">Data Deletion</a>.</p>
-<p>Questions: ${CONTACT_EMAIL}</p>`;
+const TERMS = `<h1>Condiciones del servicio</h1>
+<p>Última actualización: 28 de noviembre de 2026.</p>
+<p>Esta es una herramienta interna gestionada por ${BUSINESS} (${SITE}) para la cuenta de Instagram @${IG_HANDLE}. No se ofrece a otras empresas ni usuarios y no hay nada en lo que registrarse.</p>
+<p>Si escribes o comentas a @${IG_HANDLE}, puedes recibir respuestas escritas o redactadas con ayuda de IA y revisadas por una persona. Las respuestas son informativas y no constituyen asesoramiento profesional, financiero ni legal. Puedes dejarlo cuando quieras simplemente no respondiendo, o pedir que te atienda una persona diciéndolo.</p>
+<p>Tus datos se tratan como se describe en nuestra <a href="/privacy">Política de privacidad</a>. Para que los borremos, mira <a href="/data-deletion">Eliminación de datos</a>.</p>
+<p>Preguntas: ${CONTACT_EMAIL}</p>`;
 
 const PAGES: Record<string, [string, string]> = {
-  "/privacy": ["Privacy Policy", PRIVACY],
-  "/terms": ["Terms of Service", TERMS],
-  "/data-deletion": ["Data Deletion", DELETION],
+  "/privacy": ["Política de privacidad", PRIVACY],
+  "/terms": ["Condiciones del servicio", TERMS],
+  "/data-deletion": ["Eliminación de datos", DELETION],
 };
 
 export function legalPage(path: string): Response {
   const [title, body] = PAGES[path] ?? PAGES["/privacy"];
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>${FAVICON}
 <style>body{margin:0;background:#fff;color:#1b1b1b;font:16px/1.6 system-ui,sans-serif}main{max-width:680px;margin:0 auto;padding:24px 16px}</style>
 </head><body><main>${body}</main></body></html>`;

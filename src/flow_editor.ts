@@ -210,22 +210,22 @@ var ICONS = {
   pinch: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="28" height="20" rx="3"/><path d="M13 24l5-5M13 24v-3.5M13 24h3.5M27 14l-5 5M27 14v3.5M27 14h-3.5"/></svg>'
 };
 var KINDS = {
-  message: { t: "Send Message", d: "Text, buttons and quick replies", ic: "ig" },
-  delay: { t: "Smart Delay", d: "Wait, then continue", ic: "clock" },
-  condition: { t: "Condition", d: "Split by tag, stage, keyword, follow", ic: "split" },
-  action: { t: "Actions", d: "Tag, stage, pause, hand off to the AI", ic: "bolt" },
-  randomizer: { t: "Randomizer", d: "A/B split", ic: "shuffle" }
+  message: { t: "Enviar mensaje", d: "Texto, botones y respuestas rápidas", ic: "ig" },
+  delay: { t: "Espera inteligente", d: "Espera y luego continúa", ic: "clock" },
+  condition: { t: "Condición", d: "Divide por etiqueta, etapa, palabra, seguimiento", ic: "split" },
+  action: { t: "Acciones", d: "Etiqueta, etapa, pausa, pasar a la IA", ic: "bolt" },
+  randomizer: { t: "Aleatorizador", d: "Test A/B", ic: "shuffle" }
 };
 var SRC = {
-  comment: "User comments on your Post or Reel",
-  dm: "User sends you a DM",
-  story: "User replies to your Story",
-  mention: "User mentions you in their Story",
-  welcome: "New conversation (their first message ever)",
-  none: "Only from a button, Conversation Starter or another automation"
+  comment: "El usuario comenta en tu post o reel",
+  dm: "El usuario te envía un DM",
+  story: "El usuario responde a tu historia",
+  mention: "El usuario te menciona en su historia",
+  welcome: "Conversación nueva (su primer mensaje)",
+  none: "Solo desde un botón, un iniciador de conversación u otra automatización"
 };
-var FIELDS = { tag: "Tag", stage: "Stage", keyword: "Their last message contains", follows: "Follows you", paused: "AI is paused for them" };
-var ACTS = { add_tag: "Add tag", remove_tag: "Remove tag", set_stage: "Set stage", pause_ai: "Pause the AI", resume_ai: "Resume the AI", handoff: "Hand off to the AI setter (ends the flow)", start_automation: "Start another automation" };
+var FIELDS = { tag: "Etiqueta", stage: "Etapa", keyword: "Su último mensaje contiene", follows: "Te sigue", paused: "La IA está pausada para él" };
+var ACTS = { add_tag: "Añadir etiqueta", remove_tag: "Quitar etiqueta", set_stage: "Cambiar etapa", pause_ai: "Pausar la IA", resume_ai: "Reactivar la IA", handoff: "Pasar a la IA (termina el flujo)", start_automation: "Iniciar otra automatización" };
 
 // ---------- tiny DOM helper ----------
 function h(tag, a, kids) {
@@ -265,14 +265,14 @@ function trigById(id) { var m = extras().filter(function (x) { return x.id === i
 function edgeFrom(id, port) { for (var i = 0; i < G.edges.length; i++) if (G.edges[i].from === id && G.edges[i].port === port) return G.edges[i]; return null; }
 function stat(id) { return (B.stats && B.stats[id]) || {}; }
 function pct(a, b) { return b ? (Math.round((1000 * a) / b) / 10) + "%" : "n/a"; }
-function fmt(n) { return (n || 0).toLocaleString("en-US"); }
+function fmt(n) { return (n || 0).toLocaleString("es-ES"); }
 function dur(s) {
   if (s % 86400 === 0) return [s / 86400, "d"];
   if (s % 3600 === 0) return [s / 3600, "h"];
   if (s % 60 === 0) return [s / 60, "m"];
   return [s, "s"];
 }
-var UNITS = { s: ["second", 1], m: ["minute", 60], h: ["hour", 3600], d: ["day", 86400] };
+var UNITS = { s: ["segundo", 1], m: ["minuto", 60], h: ["hora", 3600], d: ["día", 86400] };
 function durText(s) { var d = dur(s); return d[0] + " " + UNITS[d[1]][0] + (d[0] === 1 ? "" : "s"); }
 function autoName(id) { for (var i = 0; i < B.automations.length; i++) if (String(B.automations[i].id) === String(id)) return B.automations[i].name; return "(pick one)"; }
 
@@ -290,17 +290,17 @@ world.appendChild(nodesEl);
 vp.appendChild(world);
 var panel = h("div", { class: "fe-pn", hidden: true });
 var zoom = h("div", { class: "fe-zoom" }, [
-  h("button", { type: "button", title: "Zoom in", "aria-label": "Zoom in", icon: "plus", onclick: function () { zoomAt(null, null, 1.2); } }),
-  h("button", { type: "button", title: "Zoom out", "aria-label": "Zoom out", icon: "minus", onclick: function () { zoomAt(null, null, 1 / 1.2); } })
+  h("button", { type: "button", title: "Acercar", "aria-label": "Acercar", icon: "plus", onclick: function () { zoomAt(null, null, 1.2); } }),
+  h("button", { type: "button", title: "Alejar", "aria-label": "Alejar", icon: "minus", onclick: function () { zoomAt(null, null, 1 / 1.2); } })
 ]);
 vp.appendChild(zoom);
-vp.appendChild(h("button", { type: "button", class: "fe-help", title: "Zooming and panning", "aria-label": "Help: zooming and panning", icon: "help", onclick: function (e) { e.stopPropagation(); openHelp(); } }));
-var addBtn = h("button", { type: "button", class: "fe-add", title: "Add a step", "aria-label": "Add a step", icon: "plusbig", onclick: function (e) { e.stopPropagation(); var r = vp.getBoundingClientRect(); openPicker(r.left + r.width / 2 - 130, r.top + 80, toWorld(r.left + r.width / 2 - 150, r.top + r.height / 2 - 80), null); } });
+vp.appendChild(h("button", { type: "button", class: "fe-help", title: "Zoom y desplazamiento", "aria-label": "Ayuda: zoom y desplazamiento", icon: "help", onclick: function (e) { e.stopPropagation(); openHelp(); } }));
+var addBtn = h("button", { type: "button", class: "fe-add", title: "Añadir un paso", "aria-label": "Añadir un paso", icon: "plusbig", onclick: function (e) { e.stopPropagation(); var r = vp.getBoundingClientRect(); openPicker(r.left + r.width / 2 - 130, r.top + 80, toWorld(r.left + r.width / 2 - 150, r.top + r.height / 2 - 80), null); } });
 vp.appendChild(addBtn);
 var ban = h("div", { class: "fe-ban", hidden: true });
 vp.appendChild(ban);
 var mid = h("div", { class: "fe-mid" });
-var km = h("aside", { class: "fe-km", "aria-label": "Key metrics", hidden: true });
+var km = h("aside", { class: "fe-km", "aria-label": "Métricas clave", hidden: true });
 var kmh = h("button", { type: "button", class: "fe-kmh", icon: "chevl", hidden: true, onclick: function (e) {
   e.stopPropagation();
   kmShut = !kmShut;
@@ -323,13 +323,13 @@ function renderChrome() {
   ban.hidden = !pub;
   ban.className = "fe-ban" + (kmShut ? " wide" : "");
   ban.innerHTML = "";
-  if (pub) add(ban, [h("span", { text: "You are viewing a published version" }), CAN ? h("button", { type: "button", text: "Edit", onclick: enterEdit }) : null]);
+  if (pub) add(ban, [h("span", { text: "Estás viendo una versión publicada" }), CAN ? h("button", { type: "button", text: "Editar", onclick: enterEdit }) : null]);
   km.hidden = kmh.hidden = !pub;
   km.className = "fe-km" + (kmShut ? " shut" : "");
   kmh.className = "fe-kmh" + (kmShut ? " shut" : "");
-  kmh.setAttribute("aria-label", kmShut ? "Show key metrics" : "Hide key metrics");
+  kmh.setAttribute("aria-label", kmShut ? "Mostrar métricas clave" : "Ocultar métricas clave");
   kmh.setAttribute("aria-expanded", String(!kmShut));
-  kmh.title = kmShut ? "Show key metrics" : "Hide key metrics";
+  kmh.title = kmShut ? "Mostrar métricas clave" : "Ocultar métricas clave";
   if (!pub) return;
   var m = B.metrics || {};
   function tile(label, value, unit, set) {
@@ -341,23 +341,23 @@ function renderChrome() {
   }
   km.innerHTML = "";
   add(km, [
-    h("h2", { text: "Key metrics" }),
+    h("h2", { text: "Métricas clave" }),
     allTrigs().length > 1
-      ? h("select", { class: "kmv", "aria-label": "Trigger", onchange: function (e) { kmVia = e.target.value; loadMetrics(); } },
-          [h("option", { value: "", text: "All triggers" })].concat(allTrigs().map(function (t) { return h("option", { value: t.id, text: trigLabel(t), selected: kmVia === t.id }); })))
+      ? h("select", { class: "kmv", "aria-label": "Disparador", onchange: function (e) { kmVia = e.target.value; loadMetrics(); } },
+          [h("option", { value: "", text: "Todos los disparadores" })].concat(allTrigs().map(function (t) { return h("option", { value: t.id, text: trigLabel(t), selected: kmVia === t.id }); })))
       : h("p", { class: "trg", text: SRC[G.trigger.source] || "" }),
     h("div", { class: "tiles" }, [
-      tile("Sends", m.sends, "times", "all"),
-      tile("Unique Contacts", m.contacts, null, "all"),
-      tile("Opened", m.opened, m.contacts ? pct(m.opened, m.contacts) : null, "opened"),
-      tile("Clicked", m.clicked, m.contacts ? pct(m.clicked, m.contacts) : null, "clicked")
+      tile("Envíos", m.sends, "veces", "all"),
+      tile("Contactos únicos", m.contacts, null, "all"),
+      tile("Abiertos", m.opened, m.contacts ? pct(m.opened, m.contacts) : null, "opened"),
+      tile("Clics", m.clicked, m.contacts ? pct(m.clicked, m.contacts) : null, "clicked")
     ]),
-    h("p", { class: "hint", text: "Opened counts read receipts, which only some people share, so read it as \"at least\". Clicked is anyone who tapped a button or link." })
+    h("p", { class: "hint", text: "«Abiertos» cuenta confirmaciones de lectura, que solo comparte parte de la gente, así que léelo como «como mínimo». «Clics» es quien tocó un botón o enlace." })
   ]);
 }
 function dialog(title, extra) {
   var d = h("dialog", { class: "fe-dlg", "aria-label": title });
-  var x = h("button", { type: "button", class: "x", "aria-label": "Close", icon: "close", onclick: function () { d.close(); } });
+  var x = h("button", { type: "button", class: "x", "aria-label": "Cerrar", icon: "close", onclick: function () { d.close(); } });
   add(d, h("div", { class: "hd" }, [h("h3", { text: title }), extra || null, x]));
   d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
   d.addEventListener("close", function () { d.remove(); });
@@ -367,17 +367,17 @@ function dialog(title, extra) {
 }
 function openContacts(set, label) {
   var note = h("span", { text: "" });
-  var input = h("input", { placeholder: "Tag These Contacts", maxlength: 40, "aria-label": "Tag these contacts" });
+  var input = h("input", { placeholder: "Etiquetar a estos contactos", maxlength: 40, "aria-label": "Etiquetar a estos contactos" });
   var form = CAN ? h("form", { onsubmit: function (e) {
     e.preventDefault();
     var tag = input.value.trim();
     if (!tag) return;
     api("tag", { set: set, tag: tag, via: kmVia }).then(function (j) {
-      note.textContent = j.httpOk ? "Tagged everyone here \"" + j.tag + "\"" + (j.added ? " (" + fmt(j.added) + " new)" : " (they all had it)") : "Couldn't tag them. Try again.";
+      note.textContent = j.httpOk ? "Etiquetados todos con \"" + j.tag + "\"" + (j.added ? " (" + fmt(j.added) + " nuevos)" : " (ya la tenían todos)") : "No se pudo etiquetar. Inténtalo de nuevo.";
       if (j.httpOk) input.value = "";
     });
   } }, input) : null;
-  var d = dialog("Contacts", form);
+  var d = dialog("Contactos", form);
   var body = h("div", { class: "bd" }, h("div", { class: "msg", text: "Loading…" }));
   var foot = h("div", { class: "ft" }, [note]);
   add(d, [body, foot]);
@@ -385,7 +385,7 @@ function openContacts(set, label) {
     .then(function (r) { if (!r.ok) throw r; return r.json(); })
     .then(function (j) {
       body.innerHTML = "";
-      if (!j.contacts.length) { add(body, h("div", { class: "msg", text: "No contacts found" })); return; }
+      if (!j.contacts.length) { add(body, h("div", { class: "msg", text: "No se encontraron contactos" })); return; }
       j.contacts.forEach(function (c) {
         var name = c.name || (c.username ? "@" + c.username : c.id);
         var av = h("span", { class: "av", style: "background:#5764fa" }, (name.replace(/^[^A-Za-z0-9]+/, "").charAt(0) || "?").toUpperCase());
@@ -395,27 +395,27 @@ function openContacts(set, label) {
       if (window.fmtTimes) window.fmtTimes(body);
       if (!note.textContent) note.textContent = label + ": " + fmt(j.total) + (j.total === 1 ? " person" : " people") + (j.total > j.contacts.length ? ", newest " + j.contacts.length + " shown" : "");
     })
-    .catch(function () { body.innerHTML = ""; add(body, h("div", { class: "msg", text: "Couldn't load the list. Close this and try again." })); });
+    .catch(function () { body.innerHTML = ""; add(body, h("div", { class: "msg", text: "No se pudo cargar la lista. Cierra esto e inténtalo de nuevo." })); });
 }
 // The "Zooming and panning" card: how this canvas behaves with a mouse and with a trackpad.
 function openHelp() {
-  var d = dialog("Zooming and panning");
+  var d = dialog("Zoom y desplazamiento");
   var rows = {
-    mouse: [["drag", "Pan Around", "Left click + Drag on the canvas, or scroll the wheel"], ["wheel", "Zoom", "Ctrl (or ⌘) + scroll the wheel, or the + and − buttons"]],
-    trackpad: [["pad", "Pan Around", "Scroll with two fingers"], ["pinch", "Zoom", "Pinch with two fingers"]]
+    mouse: [["drag", "Desplazarse", "Clic izquierdo + arrastrar en el lienzo, o girar la rueda"], ["wheel", "Zoom", "Ctrl (o ⌘) + girar la rueda, o los botones + y −"]],
+    trackpad: [["pad", "Desplazarse", "Desliza con dos dedos"], ["pinch", "Zoom", "Pellizca con dos dedos"]]
   };
   var body = h("div", { class: "bd" });
   var tabs = h("div", { class: "dtabs", role: "tablist" });
   function show(k) {
     tabs.innerHTML = "";
-    [["mouse", "Mouse"], ["trackpad", "Trackpad"]].forEach(function (t) {
+    [["mouse", "Ratón"], ["trackpad", "Trackpad"]].forEach(function (t) {
       tabs.appendChild(h("button", { type: "button", role: "tab", "aria-selected": String(t[0] === k), text: t[1], onclick: function () { show(t[0]); } }));
     });
     body.innerHTML = "";
     rows[k].forEach(function (r) { add(body, h("div", { class: "hrow" }, [h("span", { icon: r[0] }), h("div", null, [h("b", { text: r[1] }), h("small", { text: r[2] })])])); });
   }
   show("mouse");
-  add(d, [tabs, body, h("div", { class: "ft" }, [h("span", { text: "Lost the flow?" }), h("button", { type: "button", class: "ghost", text: "Fit to screen", onclick: function () { fit(); draw(); d.close(); } })])]);
+  add(d, [tabs, body, h("div", { class: "ft" }, [h("span", { text: "¿Perdiste el flujo?" }), h("button", { type: "button", class: "ghost", text: "Ajustar a la pantalla", onclick: function () { fit(); draw(); d.close(); } })])]);
 }
 function enterEdit() {
   if (!CAN || !viewing) return;
@@ -442,7 +442,7 @@ function renderAll() { renderTop(); renderChrome(); renderNodes(); renderPanel()
 // ---------- top bar ----------
 function renderTop() {
   top.innerHTML = "";
-  var name = h("input", { class: "nm", value: B.name, maxlength: 80, disabled: !CAN, "aria-label": "Automation name" });
+  var name = h("input", { class: "nm", value: B.name, maxlength: 80, disabled: !CAN, "aria-label": "Nombre de la automatización" });
   // As wide as its text, so the pencil sits right after the name (measured: an input's own sizing overshoots).
   function sizeName() {
     var c = sizeName.c || (sizeName.c = document.createElement("canvas").getContext("2d"));
@@ -455,28 +455,28 @@ function renderTop() {
     api("rename", { name: B.name });
   });
   var label = { live: "LIVE", off: "OFF", draft: "DRAFT" }[status];
-  var savedText = !CAN ? "View only" : saveState === "saving" ? "Saving…" : saveState === "error" ? "Couldn't save, retrying" : dirty && status !== "draft" ? "Unpublished changes" : "Saved";
+  var savedText = !CAN ? "Solo lectura" : saveState === "saving" ? "Guardando…" : saveState === "error" ? "No se pudo guardar, reintentando" : dirty && status !== "draft" ? "Cambios sin publicar" : "Guardado";
   var menuBox = h("div", { hidden: true });
-  var menu = h("div", { class: "fe-menu" }, [h("button", { class: "ghost", title: "More", onclick: function (e) { e.stopPropagation(); menuBox.hidden = !menuBox.hidden; } }, "⋯"), menuBox]);
-  if (status !== "draft") add(menuBox, h("button", { onclick: toggleLive }, status === "live" ? "Turn off" : "Turn on"));
-  if (dirty && status !== "draft") add(menuBox, h("button", { onclick: discard }, "Discard unpublished changes"));
-  add(menuBox, h("button", { onclick: function () { undo(); } }, "Undo"));
-  add(menuBox, h("button", { onclick: function () { redo(); } }, "Redo"));
-  add(menuBox, h("button", { class: "dz", onclick: function () { if (confirm("Move this automation to Trash?")) postForm("/admin/flows/" + B.id + "/delete"); } }, "Delete"));
+  var menu = h("div", { class: "fe-menu" }, [h("button", { class: "ghost", title: "Más", onclick: function (e) { e.stopPropagation(); menuBox.hidden = !menuBox.hidden; } }, "⋯"), menuBox]);
+  if (status !== "draft") add(menuBox, h("button", { onclick: toggleLive }, status === "live" ? "Apagar" : "Activar"));
+  if (dirty && status !== "draft") add(menuBox, h("button", { onclick: discard }, "Descartar cambios sin publicar"));
+  add(menuBox, h("button", { onclick: function () { undo(); } }, "Deshacer"));
+  add(menuBox, h("button", { onclick: function () { redo(); } }, "Rehacer"));
+  add(menuBox, h("button", { class: "dz", onclick: function () { if (confirm("¿Mover esta automatización a la papelera?")) postForm("/admin/flows/" + B.id + "/delete"); } }, "Eliminar"));
   add(top, [
-    h("a", { class: "bk", href: "/admin/automations" + (B.folder ? "?folder=" + encodeURIComponent(B.folder) : ""), text: "Automations" }),
+    h("a", { class: "bk", href: "/admin/automations" + (B.folder ? "?folder=" + encodeURIComponent(B.folder) : ""), text: "Automatizaciones" }),
     h("span", { class: "sep", icon: "chev" }),
     name,
-    CAN ? h("span", { class: "pen", icon: "pen", title: "Rename", onclick: function () { name.focus(); name.select(); } }) : null,
+    CAN ? h("span", { class: "pen", icon: "pen", title: "Renombrar", onclick: function () { name.focus(); name.select(); } }) : null,
     h("span", { class: "fe-st " + status, text: label }),
     h("span", { class: "sp" }),
     viewing
-      ? (CAN ? h("button", { type: "button", class: "fe-edit", onclick: enterEdit }, [h("span", { icon: "pen", style: "display:grid" }), "Edit Automation"]) : h("span", { class: "saved", text: savedText }))
+      ? (CAN ? h("button", { type: "button", class: "fe-edit", onclick: enterEdit }, [h("span", { icon: "pen", style: "display:grid" }), "Editar automatización"]) : h("span", { class: "saved", text: savedText }))
       : [
           h("span", { class: "saved", text: savedText }),
           menu,
-          h("button", { class: "ghost", onclick: openTest, title: "Run it on yourself from a DM" }, "Test"),
-          h("button", { onclick: publish, disabled: status === "live" && !dirty }, status === "draft" ? "Set Live" : "Publish")
+          h("button", { class: "ghost", onclick: openTest, title: "Ejecútala sobre ti desde un DM" }, "Probar"),
+          h("button", { onclick: publish, disabled: status === "live" && !dirty }, status === "draft" ? "Activar" : "Publicar")
         ]
   ]);
   sizeName();
@@ -489,16 +489,16 @@ function openTest() {
   var old = document.querySelector(".fe-test");
   if (old) old.remove();
   var codeEl = h("div", { class: "code", text: "···" });
-  var to = h("span", { text: "your Instagram account" });
+  var to = h("span", { text: "tu cuenta de Instagram" });
   var note = h("p", { class: "nt", text: "" });
-  var box = h("div", { class: "fe-test", role: "dialog", "aria-label": "Test this automation" }, [
+  var box = h("div", { class: "fe-test", role: "dialog", "aria-label": "Probar esta automatización" }, [
     h("div", { class: "card" }, [
-      h("button", { class: "x", "aria-label": "Close", onclick: function () { box.remove(); } }, "×"),
-      h("h3", { text: "Test this automation" }),
-      h("p", null, ["From a different Instagram account, DM this code to ", to, ". The automation runs on you right away, exactly as it is here, unpublished changes included."]),
-      h("div", { class: "row" }, [codeEl, h("button", { class: "ghost rf", title: "New code", "aria-label": "New code", onclick: load }, "↻")]),
+      h("button", { class: "x", "aria-label": "Cerrar", onclick: function () { box.remove(); } }, "×"),
+      h("h3", { text: "Probar esta automatización" }),
+      h("p", null, ["Desde otra cuenta de Instagram, envía este código por DM a ", to, ". La automatización se ejecuta sobre ti al momento, tal como está aquí, incluidos los cambios sin publicar."]),
+      h("div", { class: "row" }, [codeEl, h("button", { class: "ghost rf", title: "Código nuevo", "aria-label": "Código nuevo", onclick: load }, "↻")]),
       note,
-      h("p", { class: "nt", text: "The code works for 15 minutes and as many times as you like. Test runs don't count in the stats." })
+      h("p", { class: "nt", text: "El código vale 15 minutos y todas las veces que quieras. Las pruebas no cuentan en las estadísticas." })
     ])
   ]);
   box.addEventListener("click", function (e) { if (e.target === box) box.remove(); });
@@ -506,10 +506,10 @@ function openTest() {
   function load() {
     codeEl.textContent = "···";
     api("test", { graph: G }).then(function (j) {
-      if (!j.httpOk || !j.code) { codeEl.textContent = "—"; note.textContent = "Couldn't make a code. Try again."; return; }
+      if (!j.httpOk || !j.code) { codeEl.textContent = "—"; note.textContent = "No se pudo generar un código. Inténtalo de nuevo."; return; }
       codeEl.textContent = j.code;
       if (j.handle) to.textContent = "@" + j.handle;
-      note.textContent = j.comment ? "This one starts from a comment. In a test the first message comes as a normal DM instead of a reply to your comment." : "";
+      note.textContent = j.comment ? "Esta empieza con un comentario. En la prueba, el primer mensaje llega como un DM normal en vez de como respuesta a tu comentario." : "";
     });
   }
   load();
@@ -518,14 +518,14 @@ function openTest() {
 function renderProblems() {
   probBox.hidden = !problems.length;
   probBox.innerHTML = "";
-  if (problems.length) add(probBox, [h("b", { text: "Can't publish yet:" }), h("ul", null, problems.map(function (p) { return h("li", { text: p }); }))]);
+  if (problems.length) add(probBox, [h("b", { text: "Aún no se puede publicar:" }), h("ul", null, problems.map(function (p) { return h("li", { text: p }); }))]);
 }
 
 // ---------- cards ----------
-function port(id, p) { return h("span", { class: "pt" + (edgeFrom(id, p) ? " on" : ""), "data-n": id, "data-p": p, title: RO ? null : "Drag to the next step" }); }
+function port(id, p) { return h("span", { class: "pt" + (edgeFrom(id, p) ? " on" : ""), "data-n": id, "data-p": p, title: RO ? null : "Arrastra al siguiente paso" }); }
 function statsRow(items) { return h("div", { class: "stats" }, items.map(function (i) { return h("div", null, [String(i[0]), h("small", { text: i[1] })]); })); }
 function richText(t) {
-  if (!t) return h("span", { class: "ph", text: "Add a text" });
+  if (!t) return h("span", { class: "ph", text: "Añade un texto" });
   var parts = t.split("{{SKOOL_LINK}}"), out = [];
   parts.forEach(function (p, i) { if (i) out.push(h("span", { class: "lk", text: B.link })); out.push(p); });
   return out;
@@ -536,51 +536,51 @@ function chips(kw) {
 function trigText(t) {
   var any = t.keyword.split(",").some(function (k) { return k.trim() === "*"; }) || !t.keyword.trim();
   switch (t.source) {
-    case "comment": return [(t.media_id === "next" ? "User comments on next Post or Reel" : t.media_id ? "User comments on a specific Post or Reel" : "User comments on any Post or Reel") + (any ? "" : " and comment contains "), any ? null : chips(t.keyword)];
-    case "dm": return ["User sends a message" + (any ? "" : " that contains "), any ? null : chips(t.keyword)];
-    case "story": return [(t.media_id ? "User replies to a specific Story" : "User replies to your Story") + (any ? "" : " with "), any ? null : chips(t.keyword)];
+    case "comment": return [(t.media_id === "next" ? "El usuario comenta en el siguiente post o reel" : t.media_id ? "El usuario comenta en un post o reel concreto" : "El usuario comenta en cualquier post o reel") + (any ? "" : " y el comentario contiene "), any ? null : chips(t.keyword)];
+    case "dm": return ["El usuario envía un mensaje" + (any ? "" : " que contiene "), any ? null : chips(t.keyword)];
+    case "story": return [(t.media_id ? "El usuario responde a una historia concreta" : "El usuario responde a tu historia") + (any ? "" : " con "), any ? null : chips(t.keyword)];
     default: return [SRC[t.source]];
   }
 }
 function head(n) {
-  if (n.kind === "trigger") return h("div", { class: "hd" }, [h("span", { class: "ic", icon: "bolt" }), "When…"]);
+  if (n.kind === "trigger") return h("div", { class: "hd" }, [h("span", { class: "ic", icon: "bolt" }), "Cuando…"]);
   var k = KINDS[n.kind], title = k.t;
   if (n.kind === "message") title += " #" + (G.nodes.filter(function (x) { return x.kind === "message"; }).indexOf(n) + 1);
   return h("div", { class: "hd" }, [h("span", { class: "ic", icon: k.ic }), h("div", null, [n.kind === "message" ? h("small", { text: "Instagram" }) : null, title])]);
 }
-function nextRow(n, label) { return h("div", { class: "ft" }, [label || "Next Step", port(n.id, "next")]); }
+function nextRow(n, label) { return h("div", { class: "ft" }, [label || "Siguiente paso", port(n.id, "next")]); }
 
 function card(n) {
   var st = stat(n.id), d = n.data, body = [], foot = null;
   if (n.kind === "trigger") {
-    body.push(statsRow([[fmt(st.sent), "Runs"]]));
+    body.push(statsRow([[fmt(st.sent), "Ejecuciones"]]));
     var many = allTrigs().length > 1;
     allTrigs().forEach(function (t) {
-      body.push(h("div", { class: "trg" + (many && sel === "trigger" && curTrig === t.id ? " cur" : ""), "data-trig": t.id }, trigText(t).concat(t.auto ? [h("small", { class: "auto", text: "Added automatically" })] : [])));
+      body.push(h("div", { class: "trg" + (many && sel === "trigger" && curTrig === t.id ? " cur" : ""), "data-trig": t.id }, trigText(t).concat(t.auto ? [h("small", { class: "auto", text: "Añadido automáticamente" })] : [])));
     });
-    if (!RO && allTrigs().length < 10) body.push(h("div", { class: "add-trig", text: "+ New Trigger" }));
-    foot = nextRow(n, "Then");
+    if (!RO && allTrigs().length < 10) body.push(h("div", { class: "add-trig", text: "+ Nuevo disparador" }));
+    foot = nextRow(n, "Después");
   } else if (n.kind === "message") {
     var sent = st.sent || 0, ports = st.ports || {};
-    body.push(statsRow([[fmt(sent), "Sent"], [pct(st.opened || 0, sent), "Opened"], [pct(st.clicked || 0, sent), "Clicked"]]));
+    body.push(statsRow([[fmt(sent), "Enviados"], [pct(st.opened || 0, sent), "Abiertos"], [pct(st.clicked || 0, sent), "Clics"]]));
     d.bubbles.forEach(function (b) {
       body.push(h("div", { class: "bb" }, [h("div", { class: "tx" }, richText(b.text))].concat(b.buttons.map(function (x) {
-        return h("div", { class: "bt" }, [x.title || "Button", x.url !== undefined ? h("span", { icon: "link" }) : null, sent ? h("small", { text: "CTR " + pct(ports[x.id] || 0, sent) }) : null, x.url === undefined ? port(n.id, x.id) : null]);
+        return h("div", { class: "bt" }, [x.title || "Botón", x.url !== undefined ? h("span", { icon: "link" }) : null, sent ? h("small", { text: "CTR " + pct(ports[x.id] || 0, sent) }) : null, x.url === undefined ? port(n.id, x.id) : null]);
       }))));
     });
-    d.quick_replies.forEach(function (q) { body.push(h("div", { class: "qr" }, [q.title || "Quick reply", sent ? h("small", { text: pct(ports[q.id] || 0, sent) }) : null, port(n.id, q.id)])); });
+    d.quick_replies.forEach(function (q) { body.push(h("div", { class: "qr" }, [q.title || "Respuesta rápida", sent ? h("small", { text: pct(ports[q.id] || 0, sent) }) : null, port(n.id, q.id)])); });
     foot = nextRow(n);
   } else if (n.kind === "delay") {
-    body.push(statsRow([[fmt((st.waiting || 0) + (st.passed || 0)), "Overall"], [fmt(st.waiting), "Waiting"], [fmt(st.passed), "Passed"]]));
-    body.push(h("div", { class: "ln" }, ["Wait for ", h("b", { text: durText(d.seconds) }), " and then continue"]));
-    body.push(h("div", { class: "ln" }, h("small", { text: "Skipped if they write back meanwhile" })));
+    body.push(statsRow([[fmt((st.waiting || 0) + (st.passed || 0)), "Total"], [fmt(st.waiting), "Esperando"], [fmt(st.passed), "Pasaron"]]));
+    body.push(h("div", { class: "ln" }, ["Esperar ", h("b", { text: durText(d.seconds) }), " y luego continuar"]));
+    body.push(h("div", { class: "ln" }, h("small", { text: "Se omite si responden mientras tanto" })));
     foot = nextRow(n);
   } else if (n.kind === "condition") {
     var p = st.ports || {};
-    body.push(h("div", { class: "ln" }, h("small", { text: d.match === "any" ? "Any of these" : "All of these" })));
+    body.push(h("div", { class: "ln" }, h("small", { text: d.match === "any" ? "Cualquiera de estas" : "Todas estas" })));
     d.rules.forEach(function (r) { body.push(h("div", { class: "ln", text: ruleText(r) })); });
-    body.push(h("div", { class: "br" }, [h("span", null, ["Yes ", h("small", { text: fmt(p.yes) })]), port(n.id, "yes")]));
-    body.push(h("div", { class: "br" }, [h("span", null, ["Otherwise ", h("small", { text: fmt(p.no) })]), port(n.id, "no")]));
+    body.push(h("div", { class: "br" }, [h("span", null, ["Sí ", h("small", { text: fmt(p.yes) })]), port(n.id, "yes")]));
+    body.push(h("div", { class: "br" }, [h("span", null, ["Si no ", h("small", { text: fmt(p.no) })]), port(n.id, "no")]));
   } else if (n.kind === "action") {
     d.actions.forEach(function (a) { body.push(h("div", { class: "ln" }, [h("small", { text: ACTS[a.type].replace(" (ends the flow)", "") }), h("div", { text: actText(a) })])); });
     if (!d.actions.some(function (a) { return a.type === "handoff"; })) foot = nextRow(n);
@@ -596,17 +596,17 @@ function card(n) {
 function ruleText(r) {
   var not = r.op === "not";
   switch (r.field) {
-    case "tag": return (not ? "Doesn't have tag " : "Has tag ") + (r.value || "…");
-    case "stage": return "Stage " + (not ? "isn't " : "is ") + (r.value || "…");
-    case "keyword": return "Last message " + (not ? "doesn't contain " : "contains ") + (r.value || "…");
-    case "follows": return not ? "Doesn't follow you" : "Follows you";
+    case "tag": return (not ? "No tiene la etiqueta " : "Tiene la etiqueta ") + (r.value || "…");
+    case "stage": return "La etapa " + (not ? "no es " : "es ") + (r.value || "…");
+    case "keyword": return "El último mensaje " + (not ? "no contiene " : "contiene ") + (r.value || "…");
+    case "follows": return not ? "No te sigue" : "Te sigue";
     case "paused": return not ? "AI is on for them" : "AI is paused for them";
   }
   return "";
 }
 function actText(a) {
   if (a.type === "start_automation") return autoName(a.value);
-  if (a.type === "pause_ai" || a.type === "resume_ai" || a.type === "handoff") return a.type === "handoff" ? "The AI setter takes it from here" : "";
+  if (a.type === "pause_ai" || a.type === "resume_ai" || a.type === "handoff") return a.type === "handoff" ? "La IA sigue desde aquí" : "";
   return a.value || "…";
 }
 
@@ -709,7 +709,7 @@ function draw() {
     hit.dataset.port = p.e.port;
     gEl.appendChild(hit);
     if (on) {
-      var del = h("button", { class: "edel", title: "Remove this connection", onpointerdown: function (ev) { ev.stopPropagation(); }, onclick: function () { removeEdge(p.e.from, p.e.port); } }, "×");
+      var del = h("button", { class: "edel", title: "Quitar esta conexión", onpointerdown: function (ev) { ev.stopPropagation(); }, onclick: function () { removeEdge(p.e.from, p.e.port); } }, "×");
       del.style.left = p.mid.x + "px";
       del.style.top = p.mid.y + "px";
       world.appendChild(del);
@@ -954,11 +954,11 @@ function pick(val, opts, on, a) {
   return e;
 }
 function lbl(t, extra) { return h("label", null, [t, extra || null]); }
-function xBtn(on, title) { return RO ? null : h("button", { class: "x", title: title || "Remove", onclick: function () { on(); changed(true); } }, "×"); }
+function xBtn(on, title) { return RO ? null : h("button", { class: "x", title: title || "Quitar", onclick: function () { on(); changed(true); } }, "×"); }
 function more(t, on, dis) { return RO ? null : h("button", { class: "lnk", disabled: !!dis, onclick: function () { on(); changed(true); } }, t); }
 function tagList() { return h("datalist", { id: "fe-tags" }, B.tags.map(function (t) { return h("option", { value: t }); })); }
 function stageOpts() { var o = {}; B.stages.forEach(function (s) { o[s] = s.replace("_", " "); }); return o; }
-function autoOpts() { var o = { "": "Pick an automation" }; B.automations.forEach(function (a) { if (String(a.id) !== String(B.id)) o[a.id] = a.name; }); return o; }
+function autoOpts() { var o = { "": "Elige una automatización" }; B.automations.forEach(function (a) { if (String(a.id) !== String(B.id)) o[a.id] = a.name; }); return o; }
 
 function addTrigger() {
   var x = { id: rid("t"), source: "dm", keyword: "", media_id: null, public_reply: null };
@@ -999,35 +999,35 @@ function triggerForm() {
       if (main ? k !== "welcome" && k !== "none" : k === "dm" || k === "story" || k === "mention" || (k === "comment" && G.trigger.source !== "comment")) opts[k] = SRC[k];
     });
   }
-  out.push(lbl(list.length > 1 ? "Trigger " + (list.map(function (x) { return x.id; }).indexOf(curTrig) + 1) + " of " + list.length : "When…"), pick(t.source, opts, function (v) { setSource(t, v); }));
-  if (t.auto) out.push(h("p", { class: "hint", text: "FewChat added this when Instagram started refusing this post's comment DMs, because the public reply tells people to DM the keyword. Remove it if you don't want it." }));
+  out.push(lbl(list.length > 1 ? "Disparador " + (list.map(function (x) { return x.id; }).indexOf(curTrig) + 1) + " de " + list.length : "Cuando…"), pick(t.source, opts, function (v) { setSource(t, v); }));
+  if (t.auto) out.push(h("p", { class: "hint", text: "Se añadió esto cuando Instagram empezó a rechazar los DMs por comentario de este post, porque la respuesta pública pide a la gente que te escriba la palabra clave. Quítalo si no lo quieres." }));
   if (t.source === "dm") out.push(h("p", { class: "hint", text: "A DM keyword can start only one live automation, so the same word can't be on two." }));
   if (t.source === "comment" || t.source === "dm" || t.source === "story") {
-    out.push(lbl("Keywords"), inp(t.keyword === "*" && t.source !== "story" ? "*" : t.keyword, function (v) { t.keyword = v; }, { placeholder: "guide, ai   (* = anything)" }));
-    out.push(h("p", { class: "hint", text: "Comma separated. Whole words, any case. * matches anything." }));
+    out.push(lbl("Palabras clave"), inp(t.keyword === "*" && t.source !== "story" ? "*" : t.keyword, function (v) { t.keyword = v; }, { placeholder: "guia, ia   (* = cualquier cosa)" }));
+    out.push(h("p", { class: "hint", text: "Separadas por comas. Palabras completas, da igual mayúsculas. * encaja con cualquier cosa." }));
   }
   if (t.source === "comment") {
-    var media = { "": "Any Post or Reel", next: "Next Post or Reel" };
+    var media = { "": "Cualquier post o reel", next: "El siguiente post o reel" };
     B.media.forEach(function (m) { media[m.id] = m.label; });
     if (t.media_id && !media[t.media_id]) media[t.media_id] = "Post " + t.media_id;
-    out.push(lbl("Which post"), pick(t.media_id || "", media, function (v) { t.media_id = v || null; }));
-    if (t.media_id === "next") out.push(h("p", { class: "hint", text: "Waits for the first post or reel you publish after this goes live, then stays on that one. Only one automation can wait for the next post at a time." }));
-    out.push(lbl("Public reply under the comment (optional, one per line, picked at random)"), inp(t.public_reply || "", function (v) { t.public_reply = v || null; }, { rows: 3, placeholder: "sent 📩\ncheck your DMs" }));
-    out.push(h("p", { class: "hint", text: "Instagram allows one private reply per comment: the first text of the first message goes out, and the rest of the flow waits until they tap a button or reply." }));
+    out.push(lbl("Qué post"), pick(t.media_id || "", media, function (v) { t.media_id = v || null; }));
+    if (t.media_id === "next") out.push(h("p", { class: "hint", text: "Espera al primer post o reel que publiques después de activarla y se queda en ese. Solo una automatización puede esperar el siguiente post a la vez." }));
+    out.push(lbl("Respuesta pública bajo el comentario (opcional, una por línea, se elige al azar)"), inp(t.public_reply || "", function (v) { t.public_reply = v || null; }, { rows: 3, placeholder: "enviado 📩\nmira tus DMs" }));
+    out.push(h("p", { class: "hint", text: "Instagram permite una respuesta privada por comentario: sale el primer texto del primer mensaje y el resto del flujo espera a que toquen un botón o respondan." }));
   }
   if (t.source === "story") {
-    var up = B.stories.slice().reverse(), stories = { "": "Any Story" }; // oldest first, numbered in the order they were posted
+    var up = B.stories.slice().reverse(), stories = { "": "Cualquier historia" }; // oldest first, numbered in the order they were posted
     up.forEach(function (s, i) {
-      stories[s.id] = "Story " + (i + 1) + " of " + up.length + (s.at ? " · " + new Date(s.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "") + (s.video ? " · video" : "");
+      stories[s.id] = "Historia " + (i + 1) + " de " + up.length + (s.at ? " · " + new Date(s.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "") + (s.video ? " · vídeo" : "");
     });
-    if (t.media_id && !stories[t.media_id]) stories[t.media_id] = "Story " + t.media_id + " (no longer up)";
-    out.push(lbl("Which story"), pick(t.media_id || "", stories, function (v) { t.media_id = v || null; }));
+    if (t.media_id && !stories[t.media_id]) stories[t.media_id] = "Historia " + t.media_id + " (ya no está publicada)";
+    out.push(lbl("Qué historia"), pick(t.media_id || "", stories, function (v) { t.media_id = v || null; }));
     var shown = up.filter(function (s) { return s.id === t.media_id && s.img; })[0];
     if (shown) out.push(h("img", { class: "story-prev", src: shown.img, alt: "" }));
-    out.push(h("p", { class: "hint", text: "Stories up right now (the last 24 hours). Pick one and only replies to that story run this; keyword * runs it on any reply to it." }));
+    out.push(h("p", { class: "hint", text: "Historias publicadas ahora (las últimas 24 horas). Elige una y solo las respuestas a esa historia la ejecutan; la palabra * la ejecuta con cualquier respuesta." }));
   }
-  if (t.source === "welcome") out.push(h("p", { class: "hint", text: "Runs for someone's very first DM when no keyword automation matched." }));
-  if (t.source === "none") out.push(h("p", { class: "hint", text: "Starts only from a quick reply, Conversation Starter, Main Menu item or another automation's Start action." }));
+  if (t.source === "welcome") out.push(h("p", { class: "hint", text: "Se ejecuta con el primer DM de alguien cuando ninguna automatización por palabra clave encaja." }));
+  if (t.source === "none") out.push(h("p", { class: "hint", text: "Solo empieza desde una respuesta rápida, un iniciador de conversación, un elemento del menú principal o la acción Iniciar de otra automatización." }));
   return out;
 }
 function messageForm(n) {
@@ -1038,59 +1038,59 @@ function messageForm(n) {
     count();
     var ta = inp(b.text, function (v) { b.text = v; count(); }, { rows: 4, maxlength: 1000, placeholder: "yoooo what up! tap the button below and I'll send it over" });
     var g = h("div", { class: "grp" }, [
-      h("div", { class: "rw" }, [lbl("Text " + (i + 1), cnt), d.bubbles.length > 1 ? xBtn(function () { d.bubbles.splice(i, 1); }, "Remove this text") : null]),
+      h("div", { class: "rw" }, [lbl("Texto " + (i + 1), cnt), d.bubbles.length > 1 ? xBtn(function () { d.bubbles.splice(i, 1); }, "Quitar este texto") : null]),
       ta,
-      RO ? null : h("button", { class: "lnk", onclick: function () { var p = ta.selectionStart || ta.value.length; b.text = b.text.slice(0, p) + "{{SKOOL_LINK}}" + b.text.slice(p); renderPanel(); changed(false); } }, "+ Skool link")
+      RO ? null : h("button", { class: "lnk", onclick: function () { var p = ta.selectionStart || ta.value.length; b.text = b.text.slice(0, p) + "{{SKOOL_LINK}}" + b.text.slice(p); renderPanel(); changed(false); } }, "+ Enlace de Skool")
     ]);
     b.buttons.forEach(function (x, j) {
       g.appendChild(h("div", { class: "rw" }, [
-        inp(x.title, function (v) { x.title = v; }, { maxlength: 20, placeholder: "Button title" }),
-        pick(x.url === undefined ? "next" : "url", { next: "Next step", url: "Open link" }, function (v) { if (v === "url") x.url = x.url || ""; else delete x.url; }),
+        inp(x.title, function (v) { x.title = v; }, { maxlength: 20, placeholder: "Título del botón" }),
+        pick(x.url === undefined ? "next" : "url", { next: "Siguiente paso", url: "Abrir enlace" }, function (v) { if (v === "url") x.url = x.url || ""; else delete x.url; }),
         xBtn(function () { b.buttons.splice(j, 1); })
       ]));
       if (x.url !== undefined) g.appendChild(inp(x.url, function (v) { x.url = v; }, { placeholder: "https://...  or {{SKOOL_LINK}}" }));
     });
-    add(g, more("+ Add button", function () { b.buttons.push({ id: rid("b"), title: "", url: undefined }); }, b.buttons.length >= 3));
+    add(g, more("+ Añadir botón", function () { b.buttons.push({ id: rid("b"), title: "", url: undefined }); }, b.buttons.length >= 3));
     out.push(g);
   });
-  out.push(more("+ Add text", function () { d.bubbles.push({ text: "", buttons: [] }); }, d.bubbles.length >= 10));
-  var q = h("div", { class: "grp" }, [lbl("Quick replies"), h("p", { class: "hint", text: "Tappable chips under the last text (13 max, 20 characters). Instagram app only, not desktop. With a button on that text they show as buttons instead (3 max in all)." })]);
-  d.quick_replies.forEach(function (r, j) { q.appendChild(h("div", { class: "rw" }, [inp(r.title, function (v) { r.title = v; }, { maxlength: 20, placeholder: "Yes please" }), xBtn(function () { d.quick_replies.splice(j, 1); })])); });
-  add(q, more("+ Quick reply", function () { d.quick_replies.push({ id: rid("q"), title: "" }); }, d.quick_replies.length >= 13));
+  out.push(more("+ Añadir texto", function () { d.bubbles.push({ text: "", buttons: [] }); }, d.bubbles.length >= 10));
+  var q = h("div", { class: "grp" }, [lbl("Respuestas rápidas"), h("p", { class: "hint", text: "Opciones que se pueden tocar bajo el último texto (máx. 13, 20 caracteres). Solo en la app de Instagram, no en el ordenador. Si ese texto lleva un botón, se muestran como botones (máx. 3 en total)." })]);
+  d.quick_replies.forEach(function (r, j) { q.appendChild(h("div", { class: "rw" }, [inp(r.title, function (v) { r.title = v; }, { maxlength: 20, placeholder: "Sí, porfa" }), xBtn(function () { d.quick_replies.splice(j, 1); })])); });
+  add(q, more("+ Respuesta rápida", function () { d.quick_replies.push({ id: rid("q"), title: "" }); }, d.quick_replies.length >= 13));
   out.push(q);
-  out.push(h("p", { class: "hint", text: "Next-step buttons and quick replies each get their own connector on the card: drag it to whatever should happen when they tap. Next Step runs right after sending." }));
+  out.push(h("p", { class: "hint", text: "Los botones de siguiente paso y las respuestas rápidas tienen cada uno su conector en la tarjeta: arrástralo a lo que deba pasar cuando lo toquen. «Siguiente paso» se ejecuta justo después de enviar." }));
   return out;
 }
 function delayForm(n) {
   var d = dur(n.data.seconds), unit = d[1], val = d[0];
   function set() { n.data.seconds = Math.max(1, Math.round(Number(val) || 1)) * UNITS[unit][1]; }
-  return [lbl("Wait for"), h("div", { class: "rw" }, [
+  return [lbl("Esperar"), h("div", { class: "rw" }, [
     inp(val, function (v) { val = v; set(); }, { type: "number", min: 1 }),
     pick(unit, { s: "seconds", m: "minutes", h: "hours", d: "days" }, function (v) { unit = v; set(); })
-  ]), h("p", { class: "hint", text: "Then the flow continues from Next Step. Cancelled if they write back meanwhile (the chat moved on), and nothing sends outside Instagram's 24h window." })];
+  ]), h("p", { class: "hint", text: "Luego el flujo sigue desde «Siguiente paso». Se cancela si responden mientras tanto (la conversación siguió), y nunca se envía nada fuera de la ventana de 24 h de Instagram." })];
 }
 function conditionForm(n) {
-  var d = n.data, out = [lbl("Go to Yes when"), pick(d.match, { all: "All of these are true", any: "Any of these is true" }, function (v) { d.match = v; }), tagList()];
+  var d = n.data, out = [lbl("Ir a Sí cuando"), pick(d.match, { all: "Se cumplen todas", any: "Se cumple alguna" }, function (v) { d.match = v; }), tagList()];
   d.rules.forEach(function (r, i) {
     var row = [pick(r.field, FIELDS, function (v) { r.field = v; r.value = ""; }), pick(r.op, { is: "is / yes", not: "is not / no" }, function (v) { r.op = v; })];
-    var val = r.field === "stage" ? pick(r.value || "", Object.assign({ "": "Pick a stage" }, stageOpts()), function (v) { r.value = v; })
+    var val = r.field === "stage" ? pick(r.value || "", Object.assign({ "": "Elige una etapa" }, stageOpts()), function (v) { r.value = v; })
       : r.field === "tag" ? inp(r.value, function (v) { r.value = v; }, { list: "fe-tags", placeholder: "tag" })
       : r.field === "keyword" ? inp(r.value, function (v) { r.value = v; }, { placeholder: "price, cost" }) : null;
-    out.push(h("div", { class: "grp" }, [h("div", { class: "rw" }, row.concat([xBtn(function () { d.rules.splice(i, 1); })])), val, r.field === "follows" ? h("p", { class: "hint", text: "Asks Instagram live. Only known after they've DM'd or tapped something, so a comment run counts as no." }) : null]));
+    out.push(h("div", { class: "grp" }, [h("div", { class: "rw" }, row.concat([xBtn(function () { d.rules.splice(i, 1); })])), val, r.field === "follows" ? h("p", { class: "hint", text: "Se lo pregunta a Instagram en directo. Solo se sabe después de que hayan escrito o tocado algo, así que en una ejecución por comentario cuenta como no." }) : null]));
   });
-  out.push(more("+ Add condition", function () { d.rules.push({ field: "tag", op: "is", value: "" }); }, d.rules.length >= 10));
+  out.push(more("+ Añadir condición", function () { d.rules.push({ field: "tag", op: "is", value: "" }); }, d.rules.length >= 10));
   return out;
 }
 function actionForm(n) {
   var d = n.data, out = [tagList()];
   d.actions.forEach(function (a, i) {
     var val = a.type === "add_tag" || a.type === "remove_tag" ? inp(a.value, function (v) { a.value = v; }, { list: "fe-tags", placeholder: "tag" })
-      : a.type === "set_stage" ? pick(a.value || "", Object.assign({ "": "Pick a stage" }, stageOpts()), function (v) { a.value = v; })
+      : a.type === "set_stage" ? pick(a.value || "", Object.assign({ "": "Elige una etapa" }, stageOpts()), function (v) { a.value = v; })
       : a.type === "start_automation" ? pick(a.value || "", autoOpts(), function (v) { a.value = v; }) : null;
     out.push(h("div", { class: "grp" }, [h("div", { class: "rw" }, [pick(a.type, ACTS, function (v) { a.type = v; a.value = ""; }), xBtn(function () { d.actions.splice(i, 1); })]), val]));
   });
-  out.push(more("+ Add action", function () { d.actions.push({ type: "add_tag", value: "" }); }, d.actions.length >= 10));
-  out.push(h("p", { class: "hint", text: "Hand off ends the flow: the AI setter answers their next message (and is switched back on for them if it was paused)." }));
+  out.push(more("+ Añadir acción", function () { d.actions.push({ type: "add_tag", value: "" }); }, d.actions.length >= 10));
+  out.push(h("p", { class: "hint", text: "Pasar a la IA termina el flujo: la IA responde a su siguiente mensaje (y se reactiva para esa persona si estaba pausada)." }));
   return out;
 }
 function randomizerForm(n) {
@@ -1099,8 +1099,8 @@ function randomizerForm(n) {
   d.variants.forEach(function (v, i) {
     out.push(h("div", { class: "rw" }, [inp(v.label, function (x) { v.label = x; }, { maxlength: 30 }), inp(v.weight, function (x) { v.weight = Math.max(0, Math.min(100, Math.round(Number(x) || 0))); }, { type: "number", min: 0, max: 100 }), d.variants.length > 2 ? xBtn(function () { d.variants.splice(i, 1); }) : null]));
   });
-  out.push(h("p", { class: "hint", text: "Weights out of " + tot + ". Each variant gets its own connector." }));
-  out.push(more("+ Add variant", function () { d.variants.push({ id: rid("v"), label: String.fromCharCode(65 + d.variants.length), weight: 50 }); }, d.variants.length >= 6));
+  out.push(h("p", { class: "hint", text: "Pesos sobre " + tot + ". Cada variante tiene su propio conector." }));
+  out.push(more("+ Añadir variante", function () { d.variants.push({ id: rid("v"), label: String.fromCharCode(65 + d.variants.length), weight: 50 }); }, d.variants.length >= 6));
   return out;
 }
 function renderPanel() {
@@ -1111,12 +1111,12 @@ function renderPanel() {
   var k = n.kind === "trigger" ? { t: "When…", ic: "bolt" } : KINDS[n.kind];
   var body = n.kind === "trigger" ? triggerForm() : n.kind === "message" ? messageForm(n) : n.kind === "delay" ? delayForm(n) : n.kind === "condition" ? conditionForm(n) : n.kind === "action" ? actionForm(n) : randomizerForm(n);
   add(panel, [
-    h("div", { class: "ph" }, [h("span", { class: "ic", icon: k.ic }), k.t, h("button", { class: "x", title: "Close", onclick: function () { select(null); } }, "×")]),
+    h("div", { class: "ph" }, [h("span", { class: "ic", icon: k.ic }), k.t, h("button", { class: "x", title: "Cerrar", onclick: function () { select(null); } }, "×")]),
     h("div", { class: "pb" }, body),
-    !RO && n.kind === "trigger" && allTrigs().length > 1 ? h("div", { class: "foot" }, [h("span"), h("button", { class: "dz", onclick: removeTrigger }, "Delete trigger")]) : null,
+    !RO && n.kind === "trigger" && allTrigs().length > 1 ? h("div", { class: "foot" }, [h("span"), h("button", { class: "dz", onclick: removeTrigger }, "Eliminar disparador")]) : null,
     RO || n.kind === "trigger" ? null : h("div", { class: "foot" }, [
-      h("button", { class: "ghost", onclick: function () { duplicate(n.id); } }, "Duplicate"),
-      h("button", { class: "dz", onclick: function () { removeNode(n.id); } }, "Delete step")
+      h("button", { class: "ghost", onclick: function () { duplicate(n.id); } }, "Duplicar"),
+      h("button", { class: "dz", onclick: function () { removeNode(n.id); } }, "Eliminar paso")
     ])
   ]);
 }
@@ -1163,13 +1163,13 @@ function save() {
 function publish() {
   clearTimeout(saveT);
   api("publish", { graph: G }).then(function (j) {
-    if (!j.httpOk) { problems = j.problems || ["Publishing failed. Try again."]; renderProblems(); return; }
+    if (!j.httpOk) { problems = j.problems || ["Falló la publicación. Inténtalo de nuevo."]; renderProblems(); return; }
     status = "live"; dirty = false; saveState = "saved"; problems = [];
     showPublished();
   });
 }
 function discard() {
-  if (!confirm("Throw away the unpublished changes and go back to the live version?")) return;
+  if (!confirm("¿Descartar los cambios sin publicar y volver a la versión activa?")) return;
   clearTimeout(saveT);
   api("discard").then(function () { location.reload(); });
 }

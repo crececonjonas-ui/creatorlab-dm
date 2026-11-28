@@ -16,7 +16,7 @@ import { icon } from "./theme";
 const DAY = 24 * 60 * 60 * 1000;
 const SCOPE = `(?2 = 'admin' OR l.test = 1) AND l.members IS NULL`; // group chats aren't contacts
 const NOT_TAP = `m.text NOT LIKE '[tapped]%'`; // a button tap lands as a lead message; it isn't one
-const SOURCE: Record<string, string> = { comment: "Comment keyword", dm: "DM keyword", story: "Story reply", mention: "Story mention", welcome: "Welcome message", none: "Started by another automation" };
+const SOURCE: Record<string, string> = { comment: "Palabra clave en comentario", dm: "Palabra clave por DM", story: "Respuesta a historia", mention: "Mención en historia", welcome: "Mensaje de bienvenida", none: "Iniciada por otra automatización" };
 
 interface Inbound {
   msgs: number;
@@ -49,7 +49,7 @@ export function homeWindow(range: Range, now: number, tzMin: number): HomeWindow
   return { since, prev: since - days * DAY, days, today, off };
 }
 
-const num = (n: number) => n.toLocaleString("en-US");
+const num = (n: number) => n.toLocaleString("es-ES");
 const rate = (part: number, whole: number) => (whole ? (100 * part) / whole : null);
 const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 10) / 10}%`);
 
@@ -57,11 +57,11 @@ const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 10) / 
 // Rates compare in points. No prior range (all time) = the range's name.
 function delta(cur: number | null, prev: number | null | undefined, kind: "count" | "pts", w: HomeWindow, label: string): string {
   if (w.days === null || prev === undefined) return `<small>${label}</small>`;
-  if (cur === null || prev === null) return `<small>No earlier data</small>`;
-  if (kind === "count" && !prev) return cur ? `<small class="up">${icon("up", 12, 2.4)}Up from 0</small>` : `<small>No change</small>`;
+  if (cur === null || prev === null) return `<small>Sin datos anteriores</small>`;
+  if (kind === "count" && !prev) return cur ? `<small class="up">${icon("up", 12, 2.4)}Sube desde 0</small>` : `<small>Sin cambios</small>`;
   const d = kind === "pts" ? Math.round((cur - prev) * 10) / 10 : Math.round((100 * (cur - prev)) / prev);
-  if (!d) return `<small>No change</small>`;
-  return `<small class="${d > 0 ? "up" : "down"}">${icon(d > 0 ? "up" : "down", 12, 2.4)}${d > 0 ? "+" : ""}${d}${kind === "pts" ? " pts" : "%"}</small>`;
+  if (!d) return `<small>Sin cambios</small>`;
+  return `<small class="${d > 0 ? "up" : "down"}">${icon(d > 0 ? "up" : "down", 12, 2.4)}${d > 0 ? "+" : ""}${d}${kind === "pts" ? " pts" : " %"}</small>`;
 }
 
 export async function homePage(env: Env, who: Role, range: Range, now: number, tzMin = 0): Promise<Response> {
@@ -118,8 +118,8 @@ export async function homePage(env: Env, who: Role, range: Range, now: number, t
     const i = Math.floor((r.d - first) / size);
     if (i >= 0 && i < buckets) (r.role === "lead" ? got : sent)[i] += r.n;
   }
-  const dayLabel = (d: number) => new Date(d * DAY).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  const labels = got.map((_, i) => (weekly ? `Week of ${dayLabel(first + i * size)}` : dayLabel(first + i)));
+  const dayLabel = (d: number) => new Date(d * DAY).toLocaleDateString("es-ES", { month: "short", day: "numeric", timeZone: "UTC" });
+  const labels = got.map((_, i) => (weekly ? `Semana del ${dayLabel(first + i * size)}` : dayLabel(first + i)));
   const sentTotal = sent.reduce((a, b) => a + b, 0);
 
   // The automations that reached the most people in the range.
@@ -166,81 +166,81 @@ export async function homePage(env: Env, who: Role, range: Range, now: number, t
   const replyNow = rate(reachNow.replied, reachNow.people);
   const ctrNow = rate(reachNow.tapped, reachNow.people);
   const kpis = [
-    stat("Messages received", num(inNow.msgs), delta(inNow.msgs, inPrev?.msgs, "count", w, label)),
-    stat("People who messaged", num(inNow.people), delta(inNow.people, inPrev?.people, "count", w, label)),
-    stat("New contacts", num(newNow), delta(newNow, newPrev ?? undefined, "count", w, label)),
-    stat("Automation reach", num(reachNow.people), delta(reachNow.people, reachPrev?.people, "count", w, label)),
-    stat("Reply rate", pct(replyNow), delta(replyNow, reachPrev ? rate(reachPrev.replied, reachPrev.people) : undefined, "pts", w, label)),
-    stat("Click-through rate", pct(ctrNow), delta(ctrNow, reachPrev ? rate(reachPrev.tapped, reachPrev.people) : undefined, "pts", w, label)),
+    stat("Mensajes recibidos", num(inNow.msgs), delta(inNow.msgs, inPrev?.msgs, "count", w, label)),
+    stat("Personas que escribieron", num(inNow.people), delta(inNow.people, inPrev?.people, "count", w, label)),
+    stat("Contactos nuevos", num(newNow), delta(newNow, newPrev ?? undefined, "count", w, label)),
+    stat("Alcance de automatizaciones", num(reachNow.people), delta(reachNow.people, reachPrev?.people, "count", w, label)),
+    stat("Tasa de respuesta", pct(replyNow), delta(replyNow, reachPrev ? rate(reachPrev.replied, reachPrev.people) : undefined, "pts", w, label)),
+    stat("Tasa de clics", pct(ctrNow), delta(ctrNow, reachPrev ? rate(reachPrev.tapped, reachPrev.people) : undefined, "pts", w, label)),
   ].join("");
 
   const chart = lineChart(
     [
-      { name: "Received", color: "var(--pri)", values: got, fill: true },
-      { name: "Sent", color: "var(--series2)", values: sent },
+      { name: "Recibidos", color: "var(--pri)", values: got, fill: true },
+      { name: "Enviados", color: "var(--series2)", values: sent },
     ],
     labels,
     {
-      label: `Messages per ${weekly ? "week" : "day"}, ${label.toLowerCase()}: ${num(inNow.msgs)} received, ${num(sentTotal)} sent`,
-      empty: "No messages in this range yet. They show up here as soon as someone DMs you.",
+      label: `Mensajes por ${weekly ? "semana" : "día"}, ${label.toLowerCase()}: ${num(inNow.msgs)} recibidos, ${num(sentTotal)} enviados`,
+      empty: "Aún no hay mensajes en este periodo. Aparecen aquí en cuanto alguien te escribe.",
     },
   );
 
   const share = (n: number) => (reachNow.people ? n / reachNow.people : null);
   const funnel = reachNow.people
     ? [
-        barRow("Got an automation DM", reachNow.people, 1),
-        barRow("Opened it", reachNow.opened, share(reachNow.opened), "at least"),
-        barRow("Tapped a button", reachNow.tapped, share(reachNow.tapped)),
+        barRow("Recibió un DM de automatización", reachNow.people, 1),
+        barRow("Lo abrió", reachNow.opened, share(reachNow.opened), "como mínimo"),
+        barRow("Tocó un botón", reachNow.tapped, share(reachNow.tapped)),
         // Only link buttons go through our redirect; a link typed into the message text can't be counted.
-        reachNow.hadLink ? barRow("Opened a link button", reachNow.linked, reachNow.linked / reachNow.hadLink, `of ${num(reachNow.hadLink)} who got one`) : "",
-        barRow("Replied", reachNow.replied, share(reachNow.replied)),
-        reachNow.hadLink ? "" : `<p class="foot-note">Link opens aren't shown: no link buttons went out. A link typed into a message can't be counted, a link button can.</p>`,
+        reachNow.hadLink ? barRow("Abrió un botón con enlace", reachNow.linked, reachNow.linked / reachNow.hadLink, `de ${num(reachNow.hadLink)} que lo recibieron`) : "",
+        barRow("Respondió", reachNow.replied, share(reachNow.replied)),
+        reachNow.hadLink ? "" : `<p class="foot-note">No se muestran aperturas de enlaces: no salió ningún botón con enlace. Un enlace escrito en el mensaje no se puede contar; un botón con enlace, sí.</p>`,
       ].join("")
-    : `<p class="none">No automation DMs went out in this range.${who === "admin" ? ` <a href="/admin/automations">Set up an automation</a> and its numbers land here.` : ""}</p>`;
+    : `<p class="none">No salió ningún DM de automatización en este periodo.${who === "admin" ? ` <a href="/admin/automations">Crea una automatización</a> y sus números aparecerán aquí.` : ""}</p>`;
 
   const topRows = top
     .map((r) => {
       const t = byId.get(r.id);
-      const name = t ? t.name || t.keyword : `Automation ${r.id}`;
-      const state = !t || t.deleted_at ? "In Trash" : t.enabled ? "Live" : "Off";
+      const name = t ? t.name || t.keyword : `Automatización ${r.id}`;
+      const state = !t || t.deleted_at ? "En la papelera" : t.enabled ? "Activa" : "Apagada";
       return `<tr><td><a class="nm" href="/admin/flows/${r.id}">${esc(name)}</a><small>${esc(t ? (SOURCE[t.source] ?? t.source) : "")}${t?.keyword && t.keyword !== "*" && t.source !== "none" ? ` · ${esc(t.keyword)}` : ""} · ${state}</small></td>
 <td class="r">${num(r.people)}</td><td class="r wide">${pct(rate(r.opened, r.people))}</td><td class="r wide">${num(r.tapped)}</td><td class="r">${pct(rate(r.tapped, r.people))}</td></tr>`;
     })
     .join("");
   const topTable = top.length
-    ? `<table class="tbl"><thead><tr><th>Automation</th><th class="r">People</th><th class="r wide">Opened</th><th class="r wide">Clicked</th><th class="r">CTR</th></tr></thead><tbody>${topRows}</tbody></table>`
-    : `<p class="none">Nothing ran in this range. Once an automation sends its first DM, it's ranked here by how many people it reached.</p>`;
+    ? `<table class="tbl"><thead><tr><th>Automatización</th><th class="r">Personas</th><th class="r wide">Abiertos</th><th class="r wide">Clics</th><th class="r">CTR</th></tr></thead><tbody>${topRows}</tbody></table>`
+    : `<p class="none">No se ejecutó nada en este periodo. Cuando una automatización envíe su primer DM, aparecerá aquí ordenada por personas alcanzadas.</p>`;
 
   const startRows = starts.map((s) => barRow(SOURCE[s.source] ?? s.source, s.n, startTotal ? s.n / startTotal : null, "", true)).join("");
   const commentLine = comments.total
-    ? `<p class="foot-note">${num(comments.total)} comments read · ${num(comments.sent ?? 0)} got a DM${comments.queued ? ` · ${num(comments.queued)} waiting to send` : ""}${
-        comments.failed ? ` · ${num(comments.failed)} failed` : ""
+    ? `<p class="foot-note">${num(comments.total)} comentarios leídos · ${num(comments.sent ?? 0)} recibieron DM${comments.queued ? ` · ${num(comments.queued)} esperando envío` : ""}${
+        comments.failed ? ` · ${num(comments.failed)} fallaron` : ""
       }</p>`
     : "";
 
   const problemsCard = problems.length
-    ? `<div class="card"><div class="ph"><div><h2>Delivery problems</h2><p>What failed to send in the last 24 hours. Your phone gets an alert when one keeps happening.</p></div></div>
+    ? `<div class="card"><div class="ph"><div><h2>Problemas de entrega</h2><p>Lo que no se pudo enviar en las últimas 24 horas. Tu móvil recibe una alerta cuando uno se repite.</p></div></div>
 ${problems.map((p) => `<div class="row"><span><b>${esc(p.kind)} ×${p.n}</b><br><small>${esc((p.detail ?? "").split("\n")[0].slice(0, 200))}</small></span><span class="st">${agoLong(now - p.last_at)}</span></div>`).join("")}</div>`
     : "";
 
   const ranges = (Object.keys(RANGES) as Range[])
-    .map((r) => `<a href="?range=${r}"${r === range ? ' class="on" aria-current="true"' : ""} aria-label="${RANGE_LABEL[r]}"><span class="w">${r === "all" ? "All time" : r.replace("d", " days")}</span><span class="n">${r === "all" ? "All" : r}</span></a>`)
+    .map((r) => `<a href="?range=${r}"${r === range ? ' class="on" aria-current="true"' : ""} aria-label="${RANGE_LABEL[r]}"><span class="w">${r === "all" ? "Todo" : r.replace("d", " días")}</span><span class="n">${r === "all" ? "Todo" : r}</span></a>`)
     .join("");
 
   return page(
     "Dashboard",
-    `<p class="meta"><span><b>${num(contacts)}</b> contacts</span><span><b>${num(live)}</b> automations live</span><span><b>${num(open)}</b> conversations open for replies</span>${w.days ? `<span class="cmp">Arrows compare with the ${w.days} days before</span>` : ""}</p>
+    `<p class="meta"><span><b>${num(contacts)}</b> contactos</span><span><b>${num(live)}</b> automatizaciones activas</span><span><b>${num(open)}</b> conversaciones abiertas para responder</span>${w.days ? `<span class="cmp">Las flechas comparan con los ${w.days} días anteriores</span>` : ""}</p>
 <div class="stats">${kpis}</div>
-<div class="cols"><div class="card"><div class="ph"><div><h2>Messages per ${weekly ? "week" : "day"}</h2></div>
-<div class="lgd"><span><i style="background:var(--pri)"></i>Received<b>${num(inNow.msgs)}</b></span><span><i style="background:var(--series2)"></i>Sent<b>${num(sentTotal)}</b></span></div></div>
+<div class="cols"><div class="card"><div class="ph"><div><h2>Mensajes por ${weekly ? "semana" : "día"}</h2></div>
+<div class="lgd"><span><i style="background:var(--pri)"></i>Recibidos<b>${num(inNow.msgs)}</b></span><span><i style="background:var(--series2)"></i>Enviados<b>${num(sentTotal)}</b></span></div></div>
 ${chart}</div>
-<div class="card"><div class="ph"><div><h2>What people did with your automation DMs</h2><p>Share of everyone who got one.</p></div></div>${funnel}</div></div>
-<div class="cols"><div class="card"><div class="ph"><div><h2>Top automations</h2></div><a href="/admin/automations">All automations</a></div>${topTable}</div>
-<div class="card"><div class="ph"><div><h2>What started them</h2><p>Automation runs by trigger.</p></div></div>${startRows || `<p class="none">No runs in this range.</p>`}${commentLine}</div></div>
+<div class="card"><div class="ph"><div><h2>Qué hizo la gente con tus DMs automáticos</h2><p>Porcentaje sobre todos los que recibieron uno.</p></div></div>${funnel}</div></div>
+<div class="cols"><div class="card"><div class="ph"><div><h2>Mejores automatizaciones</h2></div><a href="/admin/automations">Todas las automatizaciones</a></div>${topTable}</div>
+<div class="card"><div class="ph"><div><h2>Qué las inició</h2><p>Ejecuciones por disparador.</p></div></div>${startRows || `<p class="none">Ninguna ejecución en este periodo.</p>`}${commentLine}</div></div>
 ${problemsCard}${CHART_JS}`,
     who,
     env,
-    { actions: `<nav class="seg" aria-label="Date range">${ranges}</nav>` },
+    { actions: `<nav class="seg" aria-label="Periodo">${ranges}</nav>` },
   );
 }

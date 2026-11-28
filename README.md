@@ -85,7 +85,7 @@ En ambos casos puedes parar cuando quieras. Vuelve a ejecutarlo y sigue donde lo
 | Genera tus contraseñas y las guarda de forma segura | |
 | Publica la app en tu propia dirección | |
 | Escribe **MY-SETUP.md**: la dirección y contraseña de tu consola, y cada clic de Meta con tus datos rellenados | Sigues sus pasos en la web de Meta (unos 15 minutos; con Claude in Chrome, Claude hace los clics por ti) y pegas el App secret |
-| Comprueba que Instagram llega a tu app | Haces clic en **Log in with Instagram** en tu consola nueva |
+| Comprueba que Instagram llega a tu app | Haces clic en **Iniciar sesión con Instagram** en tu consola nueva |
 | Espera a que llegue tu primer mensaje de prueba | Envías un DM a tu cuenta desde otra cuenta |
 
 ### 3. Compruébalo

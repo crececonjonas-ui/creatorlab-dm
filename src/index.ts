@@ -110,10 +110,10 @@ const inUseSecret = (env: Env, token: string | null) => (unifiedToken(token) ? u
 async function pickUnified(env: Env, redirectUri: string, code: string): Promise<{ token: string; userId: string; me: { user_id: string; username?: string } } | string> {
   const app = unifiedApp(env);
   const { token, accounts } = await exchangeUnified(app.id, app.secret, redirectUri, code);
-  if (!accounts.length) return "Meta didn't share an Instagram account with FewChat. Log in again and tick your account when Meta asks. If it never asks, the login configuration is missing business_management (MY-SETUP.md).";
+  if (!accounts.length) return "Meta no compartió ninguna cuenta de Instagram. Vuelve a iniciar sesión y marca tu cuenta cuando Meta pregunte. Si nunca pregunta, a la configuración de login le falta business_management (MY-SETUP.md).";
   const owner = await getSetting(env.DB, "ig_account_id");
   const acct = accounts.find((a) => (owner ? a.id === owner : (a.username ?? "").toLowerCase() === IG_HANDLE.toLowerCase()));
-  if (!acct) return owner ? "That Instagram account isn't the one this setter runs." : `This FewChat is set up for @${IG_HANDLE}. Log in again and pick that account.`;
+  if (!acct) return owner ? "Esa cuenta de Instagram no es la de esta instalación." : `Esta instalación es para @${IG_HANDLE}. Vuelve a iniciar sesión y elige esa cuenta.`;
   useAccount(acct.id);
   return { token, userId: acct.id, me: { user_id: acct.id, username: acct.username } };
 }
@@ -155,7 +155,7 @@ async function handleAuth(req: Request, env: Env, pathname: string): Promise<Res
   const code = url.searchParams.get("code");
   const expected = (req.headers.get("Cookie") ?? "").match(new RegExp(`(?:^|;\\s*)${STATE_COOKIE}=([^;]+)`))?.[1];
   if (!code || !state || state !== expected) {
-    const why = url.searchParams.get("error_description") ?? "That sign-in expired or was opened in another browser. Try again here.";
+    const why = url.searchParams.get("error_description") ?? "Ese inicio de sesión caducó o se abrió en otro navegador. Inténtalo de nuevo aquí.";
     return withCleared(loginPage(why, req));
   }
   const login = state.startsWith("login:");
@@ -170,10 +170,10 @@ async function handleAuth(req: Request, env: Env, pathname: string): Promise<Res
       const owner = await ownerId(env).catch(() => null);
       const me = unified?.me ?? (await graphUnheld<{ user_id: string; username?: string }>(`/me?fields=user_id,username`, { headers: { Authorization: `Bearer ${token}` } }));
       const who = me.user_id;
-      if (owner && who !== owner) return withCleared(loginPage("That Instagram account isn't the one this setter runs.", req));
+      if (owner && who !== owner) return withCleared(loginPage("Esa cuenta de Instagram no es la de esta instalación.", req));
       // The very first sign-in on a fresh install claims it, so only the account it was set up for (brand.ts) may.
       if (!owner && (me.username ?? "").toLowerCase() !== IG_HANDLE.toLowerCase()) {
-        return withCleared(loginPage(`This FewChat is set up for @${IG_HANDLE}. Log in with that Instagram account.`, req));
+        return withCleared(loginPage(`Esta instalación es para @${IG_HANDLE}. Inicia sesión con esa cuenta de Instagram.`, req));
       }
       await setSetting(env.DB, "ig_token", token); // a fresh 60-day token is a free bonus of logging in
       await setSetting(env.DB, "ig_token_at", String(Date.now()));
@@ -204,7 +204,7 @@ async function handleAuth(req: Request, env: Env, pathname: string): Promise<Res
     // Unified login only delivers DMs when the Page the account is linked to was shared (comments come either way), so a
     // move without it would quietly leave DMs to the per-minute sync: refuse it, nothing changes.
     if (moving && unified && !(await pageShared(token, unified.userId))) {
-      return withCleared(loginPage("Nothing moved: Meta didn't share the Facebook Page your Instagram is linked to, and without it your DMs wouldn't arrive. Open /auth/start again and pick that Page too.", req));
+      return withCleared(loginPage("No se cambió nada: Meta no compartió la página de Facebook vinculada a tu Instagram, y sin ella tus DMs no llegarían. Abre /auth/start otra vez y elige también esa página.", req));
     }
     if (unified) useAccount(unified.userId);
     await subscribe(token);
@@ -219,7 +219,7 @@ async function handleAuth(req: Request, env: Env, pathname: string): Promise<Res
     }
   } catch (e) {
     console.error("instagram login/connect failed:", e);
-    return withCleared(loginPage(`Instagram didn't finish the sign-in (${String(e).slice(0, 120)}). Try again.`, req));
+    return withCleared(loginPage(`Instagram no completó el inicio de sesión (${String(e).slice(0, 120)}). Inténtalo de nuevo.`, req));
   }
   return Response.redirect(`${url.origin}/admin`, 303);
 }
@@ -252,7 +252,7 @@ async function guarded(req: Request, env: Env, ctx: ExecutionContext): Promise<R
     if (req.method === "GET" && pathname.startsWith("/admin")) {
       return new Response(
         `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="3">
-<title>One sec</title>${FAVICON}<body style="margin:0;display:grid;place-items:center;height:100vh;background:#000;color:#a8a8a8;font:15px -apple-system,system-ui,sans-serif">Busy for a second, reloading…</body>`,
+<title>Un segundo</title>${FAVICON}<body style="margin:0;display:grid;place-items:center;height:100vh;background:#000;color:#a8a8a8;font:15px -apple-system,system-ui,sans-serif">Un segundo, recargando…</body>`,
         { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "3" } },
       );
     }
@@ -271,7 +271,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     if (pathname === "/login" && req.method === "POST") {
       // The password form: same 90-day cookie as Instagram login, so a phone signs in once.
       const pw = String((await req.formData().catch(() => null))?.get("password") ?? "");
-      if (!env.ADMIN_PASSWORD || pw !== env.ADMIN_PASSWORD) return loginPage("Wrong password.", req);
+      if (!env.ADMIN_PASSWORD || pw !== env.ADMIN_PASSWORD) return loginPage("Contraseña incorrecta.", req);
       return new Response(null, { status: 303, headers: { Location: `${new URL(req.url).origin}/admin/dashboard`, "Set-Cookie": await sessionCookie(env, Date.now()) } });
     }
     if (pathname === "/login") return (await role(req, env)) === "admin" ? Response.redirect(`${new URL(req.url).origin}/admin/dashboard`, 302) : loginPage(null, req);

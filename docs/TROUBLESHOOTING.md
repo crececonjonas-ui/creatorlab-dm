@@ -71,9 +71,9 @@ Son los pasos de `MY-SETUP.md`. El número de paso es donde mirar.
 ## La consola
 
 - **¿Olvidaste la contraseña?** Está en `MY-SETUP.md` y en `.env` como `ADMIN_PASSWORD`. Para cambiarla: edita esa línea de `.env` y ejecuta `npm run setup`.
-- **¿No aparece el botón «Log in with Instagram»?** En el móvil solo aparece el formulario de contraseña. Usa la contraseña, o un ordenador.
+- **¿No aparece el botón «Iniciar sesión con Instagram»?** En el móvil solo aparece el formulario de contraseña. Usa la contraseña, o un ordenador.
 - **Una página de «Un segundo» que se recarga sola**: algo falló un momento. Si no se quita, mira «Todo se paró a la vez».
-- **«Log in with Instagram» te rechaza**: solo deja entrar a la cuenta de Instagram para la que se instaló. ¿Pusiste mal el usuario? Corrige `instagram_handle` en `fewchat.config.json` y ejecuta `npm run setup`.
+- **«Iniciar sesión con Instagram» te rechaza**: solo deja entrar a la cuenta de Instagram para la que se instaló. ¿Pusiste mal el usuario? Corrige `instagram_handle` en `fewchat.config.json` y ejecuta `npm run setup`.
 
 ## Todo se paró a la vez
 

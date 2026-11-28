@@ -227,31 +227,31 @@ export function moreOf(t: Pick<Trigger, "more">): ExtraTrigger[] {
 // Problems that block Publish (the draft still saves).
 export function validate(g: Graph): string[] {
   const out: string[] = [];
-  if (!KEYWORDLESS.has(g.trigger.source) && !g.trigger.keyword) out.push("When...: add at least one keyword (or * for anything).");
+  if (!KEYWORDLESS.has(g.trigger.source) && !g.trigger.keyword) out.push("Cuando...: añade al menos una palabra clave (o * para cualquier cosa).");
   g.more.forEach((x, i) => {
-    if (!KEYWORDLESS.has(x.source) && !x.keyword) out.push(`When...: trigger ${i + 2} needs at least one keyword (or * for anything).`);
+    if (!KEYWORDLESS.has(x.source) && !x.keyword) out.push(`Cuando...: el disparador ${i + 2} necesita al menos una palabra clave (o * para cualquier cosa).`);
   });
-  if (!g.edges.some((e) => e.from === "trigger")) out.push("When...: connect it to the first step.");
+  if (!g.edges.some((e) => e.from === "trigger")) out.push("Cuando...: conéctalo al primer paso.");
   let n = 0;
   for (const node of g.nodes) {
     if (node.kind !== "message") continue;
     n++;
     const d = node.data as MessageData;
-    const name = `Send Message #${n}`;
-    if (!d.bubbles.length || d.bubbles.every((b) => !b.text.trim())) out.push(`${name}: add some text.`);
+    const name = `Enviar mensaje #${n}`;
+    if (!d.bubbles.length || d.bubbles.every((b) => !b.text.trim())) out.push(`${name}: añade algo de texto.`);
     d.bubbles.forEach((b, i) => {
-      if (b.buttons.length && b.text.length > 640) out.push(`${name}: text ${i + 1} is over 640 characters (Instagram's limit with buttons).`);
+      if (b.buttons.length && b.text.length > 640) out.push(`${name}: el texto ${i + 1} pasa de 640 caracteres (el límite de Instagram con botones).`);
       for (const x of b.buttons) {
-        if (!x.title.trim()) out.push(`${name}: every button needs a title.`);
-        if (x.url !== undefined && !x.url) out.push(`${name}: the link button "${x.title}" needs a URL.`);
+        if (!x.title.trim()) out.push(`${name}: cada botón necesita un título.`);
+        if (x.url !== undefined && !x.url) out.push(`${name}: el botón de enlace "${x.title}" necesita una URL.`);
       }
     });
-    if (d.quick_replies.some((q) => !q.title.trim())) out.push(`${name}: every quick reply needs a title.`);
+    if (d.quick_replies.some((q) => !q.title.trim())) out.push(`${name}: cada respuesta rápida necesita un título.`);
   }
   for (const node of g.nodes) {
-    if (node.kind === "randomizer" && (node.data.variants as Variant[]).reduce((s, v) => s + v.weight, 0) <= 0) out.push("Randomizer: the split needs a weight above 0.");
+    if (node.kind === "randomizer" && (node.data.variants as Variant[]).reduce((s, v) => s + v.weight, 0) <= 0) out.push("Aleatorizador: el reparto necesita un peso mayor que 0.");
     if (node.kind === "action" && (node.data.actions as ActionItem[]).some((a) => a.type === "start_automation" && !Number(a.value)))
-      out.push("Actions: pick the automation to start.");
+      out.push("Acciones: elige la automatización que se inicia.");
   }
   return [...new Set(out)];
 }

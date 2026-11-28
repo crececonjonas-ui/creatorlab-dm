@@ -8,16 +8,16 @@ import { icon } from "./theme";
 export async function profilePage(env: Env, who: Role): Promise<Response> {
   const acct = await me(env);
   const account = acct?.username
-    ? `<div class="acct">${meAvatar(acct)}<div><b>${esc(acct.name || acct.username)}</b><br><small>@${esc(acct.username)} · the Instagram account FewChat sends from</small></div></div>`
-    : `<div class="acct">${meAvatar(null)}<div><b>No Instagram account connected</b><br><small>Connect one to start receiving DMs and comments.</small></div></div>`;
+    ? `<div class="acct">${meAvatar(acct)}<div><b>${esc(acct.name || acct.username)}</b><br><small>@${esc(acct.username)} · la cuenta de Instagram desde la que se envía</small></div></div>`
+    : `<div class="acct">${meAvatar(null)}<div><b>No hay ninguna cuenta de Instagram conectada</b><br><small>Conecta una para empezar a recibir DMs y comentarios.</small></div></div>`;
   return page(
     "Profile",
-    `<div class="card"><div class="ph"><div><h2>Instagram account</h2></div>${who === "admin" ? `<a href="/auth/start">${acct?.username ? "Reconnect" : "Connect Instagram"}</a>` : ""}</div>${account}</div>
-<div class="card"><div class="ph"><div><h2>Appearance</h2><p>Saved in this browser.</p></div></div>
-<div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-btn="" onclick="setTheme('')">Match system</button><button type="button" data-theme-btn="light" onclick="setTheme('light')">Light</button><button type="button" data-theme-btn="dark" onclick="setTheme('dark')">Dark</button></div></div>
-<div class="card"><div class="ph"><div><h2>Help and session</h2><p>${who === "admin" ? "You're signed in as the owner." : "You're signed in with the reviewer login: test threads only."}</p></div></div>
-<a class="li" href="/admin/help" style="margin:0 -12px">${icon("help", 20, 1.8)}<div class="grow"><div class="t">Help</div><div class="s">Common questions about DMs and automations</div></div>${icon("chevron")}</a>
-<a class="li" href="/logout" style="margin:0 -12px">${icon("logout", 20, 1.8)}<div class="grow"><div class="t">Log out</div></div></a></div>`,
+    `<div class="card"><div class="ph"><div><h2>Cuenta de Instagram</h2></div>${who === "admin" ? `<a href="/auth/start">${acct?.username ? "Reconectar" : "Conectar Instagram"}</a>` : ""}</div>${account}</div>
+<div class="card"><div class="ph"><div><h2>Apariencia</h2><p>Se guarda en este navegador.</p></div></div>
+<div class="seg" role="group" aria-label="Tema"><button type="button" data-theme-btn="" onclick="setTheme('')">Igual que el sistema</button><button type="button" data-theme-btn="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-btn="dark" onclick="setTheme('dark')">Oscuro</button></div></div>
+<div class="card"><div class="ph"><div><h2>Ayuda y sesión</h2><p>${who === "admin" ? "Has iniciado sesión como propietario." : "Has iniciado sesión como revisor: solo conversaciones de prueba."}</p></div></div>
+<a class="li" href="/admin/help" style="margin:0 -12px">${icon("help", 20, 1.8)}<div class="grow"><div class="t">Ayuda</div><div class="s">Preguntas frecuentes sobre DMs y automatizaciones</div></div>${icon("chevron")}</a>
+<a class="li" href="/logout" style="margin:0 -12px">${icon("logout", 20, 1.8)}<div class="grow"><div class="t">Cerrar sesión</div></div></a></div>`,
     who,
     env,
   );
@@ -25,28 +25,28 @@ export async function profilePage(env: Env, who: Role): Promise<Response> {
 
 const HELP: [q: string, a: string][] = [
   [
-    "Why didn't a DM send?",
-    "Instagram only lets automations message someone within 24 hours of their last message, comment or button tap. After that the window is closed until they write again. You can still reply by hand from the Instagram app, which has no limit.",
+    "¿Por qué no se envió un DM?",
+    "Instagram solo deja que las automatizaciones escriban a alguien en las 24 horas siguientes a su último mensaje, comentario o toque de botón. Después, la ventana se cierra hasta que vuelva a escribir. A mano, desde la app de Instagram, puedes responder siempre.",
   ],
   [
-    "Why does Opened look low?",
-    "Opened counts read receipts, and Instagram only sends those for people who share them. Treat it as a floor: at least this many people opened it.",
+    "¿Por qué «Abiertos» parece bajo?",
+    "«Abiertos» cuenta las confirmaciones de lectura, e Instagram solo las envía de quien las comparte. Tómalo como un mínimo: al menos esta cantidad de personas lo abrió.",
   ],
-  ["Why can't I see my buttons on desktop?", "Instagram draws buttons and quick replies in its phone app only. On instagram.com the message shows as plain text. Test automations from a phone."],
+  ["¿Por qué no veo mis botones en el ordenador?", "Instagram solo muestra los botones y respuestas rápidas en su app del móvil. En instagram.com el mensaje aparece como texto. Prueba las automatizaciones desde un móvil."],
   [
-    "How do I test an automation without touching its stats?",
-    "Open it, press Test, and DM the 3-digit code to your account from another Instagram account. It runs the version on your screen, as many times as you like, on a hidden copy.",
+    "¿Cómo pruebo una automatización sin tocar sus estadísticas?",
+    "Ábrela, pulsa Probar y envía por DM el código de 3 cifras a tu cuenta desde otra cuenta de Instagram. Ejecuta la versión que tienes en pantalla, tantas veces como quieras, en una copia oculta.",
   ],
   [
-    "What do the Home numbers count?",
-    "Messages received leaves out button taps. Automation reach is people who got an automation DM, not messages. Reply rate is the share of them who wrote back afterward. Click-through rate is the share who tapped any button or link. The arrows compare with the same number of days just before the range.",
+    "¿Qué cuentan los números de Inicio?",
+    "«Mensajes recibidos» no incluye los toques de botón. «Alcance de automatizaciones» son personas que recibieron un DM de una automatización, no mensajes. «Tasa de respuesta» es el porcentaje de ellas que respondió después. «Tasa de clics» es el porcentaje que tocó algún botón o enlace. Las flechas comparan con el mismo número de días justo antes del periodo.",
   ],
-  ["Can I DM new followers?", "Not through Instagram's API: it has no follow event. Comment keywords, story replies, DM keywords and the welcome message are the triggers that exist."],
+  ["¿Puedo enviar DM a mis nuevos seguidores?", "No con la API de Instagram: no avisa cuando alguien te sigue. Los disparadores que existen son palabras clave en comentarios, respuestas a historias, palabras clave por DM y el mensaje de bienvenida."],
   [
-    "A comment got no DM. What happened?",
-    "Each person gets one DM per automation, so a second comment is skipped. Instagram also caps private replies per hour: past the cap they wait in a queue and go out as room opens. Failures show under Delivery problems on Home.",
+    "Un comentario no recibió DM. ¿Qué pasó?",
+    "Cada persona recibe un DM por automatización, así que un segundo comentario se ignora. Instagram también limita las respuestas privadas por hora: pasado el límite esperan en cola y salen cuando hay hueco. Los fallos aparecen en «Problemas de entrega» en Inicio.",
   ],
-  ["Where did the AI switch go?", "The AI setter has its own page now. Turn it on or off there, per account, or from any thread in the Inbox for just that conversation."],
+  ["¿Dónde está el interruptor de la IA?", "La IA tiene su propia página. Actívala o desactívala ahí para toda la cuenta, o desde cualquier conversación de la Bandeja solo para esa conversación."],
 ];
 
 export async function helpPage(env: Env, who: Role): Promise<Response> {

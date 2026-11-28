@@ -10,8 +10,8 @@ const TEMPLATE = /<<FILL/; // a blank left in the script or the product facts
 // Why the AI can't run yet, in the console's words; null when it can.
 export function aiBlocker(env: { ANTHROPIC_API_KEY?: string }, script: string = SYSTEM_PROMPT + KNOWLEDGE): string | null {
   if (TEMPLATE.test(script)) {
-    return "The AI's script isn't written yet. Fill in the blanks in src/prompt.ts and src/knowledge.ts (what you sell, how you talk), then deploy again.";
+    return "El guion de la IA aún no está escrito. Rellena los huecos de src/prompt.ts y src/knowledge.ts (qué vendes, cómo hablas) y vuelve a publicar.";
   }
-  if (!env.ANTHROPIC_API_KEY) return "The AI needs an Anthropic API key. Add ANTHROPIC_API_KEY to the Worker's secrets, then reload this page.";
+  if (!env.ANTHROPIC_API_KEY) return "La IA necesita una clave de API de Anthropic. Añade ANTHROPIC_API_KEY a .env, ejecuta npm run setup y recarga esta página.";
   return null;
 }

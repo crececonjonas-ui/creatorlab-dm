@@ -547,7 +547,7 @@ Se reescribe cada vez que ejecutas \`npm run setup\`.
 ## Tu consola
 
 - Dirección: ${c.url}/login
-- Entra con el botón **Log in with Instagram** (desde un ordenador), o con esta contraseña:
+- Entra con el botón **Iniciar sesión con Instagram** (desde un ordenador), o con esta contraseña:
 - Contraseña: \`${env.ADMIN_PASSWORD ?? ""}\`
 
 ## La app de Meta (unos 15 minutos, una sola vez)
@@ -565,7 +565,7 @@ Cuando termines, vuelve a ejecutar \`npm run setup\`: te pide ${c.login === "uni
 
 ## Conecta tu cuenta de Instagram (después de la app de Meta)
 
-1. Desde un ordenador, abre ${c.url}/login y haz clic en **Log in with Instagram**.
+1. Desde un ordenador, abre ${c.url}/login y haz clic en **Iniciar sesión con Instagram**.
 2. ${c.login === "unified" ? `Meta se abre con tu cuenta de Facebook: elige tu portfolio empresarial, **la página de Facebook vinculada a tu Instagram** (la ves en Business settings → Instagram accounts → tu cuenta → Connected assets) y solo @${c.instagram_handle}. Luego **Next**, **Confirm**, **Finish**.` : `Entra como @${c.instagram_handle} y aprueba los tres permisos.`} Con eso tu cuenta queda conectada.
 3. Ejecuta \`npm run check\`: te dice si todo funciona.
 
@@ -688,12 +688,12 @@ async function connectInstagram(c) {
   let s = settings(c);
   if (!s?.ig_token) {
     say(`  Último paso. En este ordenador, abre ${bold(`${c.url}/login`)}`);
-    say(`  Haz clic en ${bold("Log in with Instagram")}, ${c.login === "unified" ? `elige la página de Facebook vinculada a tu Instagram y @${c.instagram_handle} cuando Meta pregunte, luego Next, Confirm, Finish.` : `entra como @${c.instagram_handle} y aprueba los tres permisos.`}`);
+    say(`  Haz clic en ${bold("Iniciar sesión con Instagram")}, ${c.login === "unified" ? `elige la página de Facebook vinculada a tu Instagram y @${c.instagram_handle} cuando Meta pregunte, luego Next, Confirm, Finish.` : `entra como @${c.instagram_handle} y aprueba los tres permisos.`}`);
     if (!TTY) throw waitFor(["Esperando a que conectes Instagram (mira arriba). Luego ejecuta `npm run check`."]);
     openInBrowser(`${c.url}/login`);
     await enter("Cuando Instagram esté conectado, vuelve aquí.");
     s = settings(c);
-    if (!s?.ig_token) throw waitFor(["Instagram aún no está conectado.", `Abre ${c.url}/login, haz clic en Log in with Instagram y luego ejecuta \`npm run check\`. Si Instagram muestra un error, la causa habitual es el ${c.login === "unified" ? "paso 5 o 7" : "paso 6 u 8"} de MY-SETUP.md.`]);
+    if (!s?.ig_token) throw waitFor(["Instagram aún no está conectado.", `Abre ${c.url}/login, haz clic en Iniciar sesión con Instagram y luego ejecuta \`npm run check\`. Si Instagram muestra un error, la causa habitual es el ${c.login === "unified" ? "paso 5 o 7" : "paso 6 u 8"} de MY-SETUP.md.`]);
   }
   const me = await instagram(c, s, "/me?fields=username");
   ok(`Instagram conectado${me?.username ? ` como @${me.username}` : ""}`);
@@ -863,7 +863,7 @@ async function check() {
 
   const s = settings(c);
   if (!s?.ig_token) {
-    no("Instagram no está conectado", `Abre ${c.url}/login en un ordenador y haz clic en Log in with Instagram.`);
+    no("Instagram no está conectado", `Abre ${c.url}/login en un ordenador y haz clic en Iniciar sesión con Instagram.`);
     return done(problems);
   }
   const me = await instagram(c, s, "/me?fields=username");

@@ -56,7 +56,7 @@ const notComment = (f: string) =>
 
 const WAITING = "comment DM waiting to retry";
 // Instagram's wording when it's refusing new conversations (see comments.ts): reads as broken, so say what it means.
-const CAPPED = "Instagram is limiting new conversations for now. These retry by themselves once it eases off, and each commenter gets a public reply asking them to DM the keyword.";
+const CAPPED = "Instagram está limitando las conversaciones nuevas por ahora. Se reintentan solas cuando afloje, y cada persona que comentó recibe una respuesta pública pidiéndole que te escriba la palabra clave por DM.";
 
 export async function recentProblems(d1: D1Database, since: number): Promise<Problem[]> {
   const { results } = await d1
@@ -115,7 +115,7 @@ export async function cronStep(env: Env, name: string, now: number, run: () => P
 export async function checkHealth(env: Env, now: number): Promise<void> {
   if (metaHeld(now)) {
     const until = new Date(metaHeldUntil()).toISOString().slice(11, 16);
-    await alert(env, "meta-limit", "Meta's rate limit", `Instagram answered "request limit reached". FewChat holds its calls until ${until} UTC; comment DMs and automation messages wait and go out after.`, now);
+    await alert(env, "meta-limit", "Límite de Meta", `Instagram respondió "request limit reached". La app frena sus llamadas hasta las ${until} UTC; los DMs por comentario y los mensajes de automatizaciones esperan y salen después.`, now);
   }
   const since = now - 15 * MIN;
   const failed = await env.DB.prepare(
@@ -128,7 +128,7 @@ export async function checkHealth(env: Env, now: number): Promise<void> {
     .bind(since)
     .first<{ n: number; comment_error: string | null; draft_error: string | null }>();
   if ((failed?.n ?? 0) >= 3) {
-    await alert(env, "sends", `${failed!.n} sends failed in 15 min`, `Last error: ${failed!.comment_error ?? failed!.draft_error ?? "see the console"}`, now);
+    await alert(env, "sends", `${failed!.n} envíos fallidos en 15 min`, `Último error: ${failed!.comment_error ?? failed!.draft_error ?? "mira la consola"}`, now);
   }
 
   const queue = await env.DB.prepare(`SELECT COUNT(*) n, MIN(created_at) oldest FROM comments WHERE status = 'queued'`).first<{ n: number; oldest: number | null }>();
@@ -138,7 +138,7 @@ export async function checkHealth(env: Env, now: number): Promise<void> {
 
   const heard = Number((await db.getSetting(env.DB, "webhook_at")) ?? 0);
   if (heard && now - heard > QUIET_MS) {
-    await alert(env, "webhook", "Instagram webhook is quiet", `Nothing from Instagram for ${Math.round((now - heard) / MIN)} min. The DM and comment backfills keep catching up, but check the Meta app's webhook subscription.`, now);
+    await alert(env, "webhook", "El webhook de Instagram está en silencio", `Nada de Instagram desde hace ${Math.round((now - heard) / MIN)} min. La recuperación de DMs y comentarios sigue funcionando, pero revisa la suscripción del webhook en la app de Meta.`, now);
   }
 
   // Failures that leave no send row (public replies, AI drafts, button taps, flow runs, token refresh): 3 of a kind in 15 min.
@@ -148,13 +148,13 @@ export async function checkHealth(env: Env, now: number): Promise<void> {
   )
     .bind(since)
     .all<{ kind: string; n: number; detail: string }>();
-  for (const k of kinds) await alert(env, `errors:${k.kind}`, `${k.kind} failing (${k.n} in 15 min)`, `Last error: ${k.detail}`, now);
+  for (const k of kinds) await alert(env, `errors:${k.kind}`, `${k.kind} falla (${k.n} en 15 min)`, `Último error: ${k.detail}`, now);
 
   // The AI on (master switch or a thread switched on by hand) and not drafting is a fault. The AI being off is the owner's
   // choice (off until further notice since 2026-11-19), so that only shows on the Dashboard's Problems card, no alert.
   const waiting = await waitingLeads(env, now);
   if (waiting.broken) {
-    await alert(env, "unanswered", `${waiting.broken} leads waiting on the AI`, `They wrote 30+ min ago, the AI is on for them, and no reply was drafted. See Problems on the Dashboard.`, now);
+    await alert(env, "unanswered", `${waiting.broken} leads esperando a la IA`, `Escribieron hace más de 30 min, la IA está activa para ellos y no se redactó respuesta. Mira la página IA.`, now);
   }
 
   // Automations stuck mid-flow: a smart delay that never ran, a message that never settled.
@@ -166,7 +166,7 @@ export async function checkHealth(env: Env, now: number): Promise<void> {
     .bind(now - 10 * MIN, metaHeld(now) ? 1 : 0)
     .first<{ overdue: number; sending: number }>();
   if ((flows?.overdue ?? 0) + (flows?.sending ?? 0) > 0) {
-    await alert(env, "flows", "Automations stuck", `${flows!.overdue} smart delays overdue, ${flows!.sending} flow messages stuck sending for 10+ min.`, now);
+    await alert(env, "flows", "Automatizaciones atascadas", `${flows!.overdue} esperas inteligentes vencidas, ${flows!.sending} mensajes de flujo atascados enviándose desde hace más de 10 min.`, now);
   }
 
   await env.DB.prepare(`DELETE FROM errors WHERE created_at < ?1`).bind(now - KEEP_ERRORS_MS).run();

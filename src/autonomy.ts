@@ -14,7 +14,7 @@ export const AUTOPILOT_MAX_DELAY_MS = 0;
 // California's bot law covers sales bots: the first autopilot reply in a thread can say so, once. Off: the owner
 // turned it off 2026-10-28 ("we can sort this out later"); flip DISCLOSE to bring the line back.
 export const DISCLOSE = false;
-export const DISCLOSURE = "(heads up, i use an AI assistant to help me reply fast)";
+export const DISCLOSURE = "(aviso: uso un asistente de IA para responder más rápido)";
 
 // Nudge 1 goes 3h after our last message, nudge 2 6h after that. None is drafted later than 20h after the lead's
 // last message, which leaves room to approve it before the 24h window shuts.
