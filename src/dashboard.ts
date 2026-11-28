@@ -6,6 +6,7 @@
 import { esc, page, type Role } from "./admin";
 import { helpPage, profilePage } from "./console_pages";
 import { contactsPage } from "./contacts";
+import { emailOf, emailSettingsCard, emailsCsv, emailsPage, reelsPage, saveEmailSettings } from "./emails";
 import { homePage } from "./home";
 import { STAGES } from "./brain";
 import * as db from "./db";
@@ -490,6 +491,7 @@ async function threadPanes(env: Env, lead: db.Lead, now: number, msg: string | n
   ${compose}
 </section>`;
 
+  const leadEmail = db.isGroup(lead.subscriber_id) ? null : await emailOf(env, lead.subscriber_id);
   const kv = (k: string, v: string, cls = "") => `<div class="kv${cls}"><span>${k}</span><span>${v}</span></div>`;
   const tagsSec = `<div class="sd"><h4>Etiquetas</h4><div class="chips"><form method="post">${keep}${tagChips}</form>
     <form method="post" action="/admin/inbox/${id}/tag">${keep}<span class="addtag">${icon("plus", 12)}<input name="tag" placeholder="Añadir etiqueta" aria-label="Añadir etiqueta"></span></form></div></div>`;
@@ -512,7 +514,7 @@ async function threadPanes(env: Env, lead: db.Lead, now: number, msg: string | n
   ${stageTag(lead.stage)}</div>
   <div class="sd"><h4>IA</h4>${kv("IA", aiState(env.AUTOPILOT === "true" || lead.ai_on === 1, lead.status))}${kv("Estado", ({ active: "Activo", paused: "Pausado", flagged: "Marcado", done: "Cerrado" } as Record<string, string>)[lead.status] ?? esc(lead.status))}${kv("Ventana de respuesta", left ? hm(left) : "Cerrada")}</div>
   ${tagsSec}
-  <div class="sd"><h4>Actividad</h4>${kv("Nota de la IA", aiNote ? esc(aiNote.note) : "Ninguna", aiNote ? " blk" : "")}${kv(
+  <div class="sd"><h4>Actividad</h4>${leadEmail ? kv("Email", `<a href="mailto:${esc(leadEmail)}">${esc(leadEmail)}</a>`) : ""}${kv("Nota de la IA", aiNote ? esc(aiNote.note) : "Ninguna", aiNote ? " blk" : "")}${kv(
     "Clics en enlaces",
     clicks?.n ? `${clicks.n}× · hace ${ago(now - (clicks.at ?? now))}` : "0",
   )}${kv("Mensajes", String(history.length))}${kv("Primera vez", `<time data-t="${lead.created_at}"></time>`)}</div></div></aside>`;
@@ -627,6 +629,7 @@ ${sec(
     "Tu enlace sale como un enlace corto de tu app, para que veas quién lo abrió. La vista previa de Instagram no cuenta. El mensaje muestra la dirección de tu app en vez de la real.",
   ),
 )}
+${await emailSettingsCard(env)}
 </form>`,
     "admin",
     env,
@@ -731,6 +734,7 @@ export async function saveSettings(env: Env, form: FormData): Promise<void> {
     pause_on_manual_reply: ai ? form.get("pause_on_manual_reply") === "true" : cur.pause_on_manual_reply,
     auto_resume_hours: ai ? numOr("auto_resume_hours", cur.auto_resume_hours) : cur.auto_resume_hours,
   });
+  if (section === "general") await saveEmailSettings(env.DB, form);
 }
 
 // ---------- Routing ----------
@@ -750,6 +754,9 @@ export async function consoleRoute(env: Env, req: Request, pathname: string, who
   }
   if (pathname === "/admin/ai" && req.method === "GET") return aiPage(env, who, range, now, url.searchParams.has("saved"));
   if (pathname === "/admin/contacts" && req.method === "GET") return contactsPage(env, who, url.searchParams);
+  if (pathname === "/admin/emails" && req.method === "GET") return emailsPage(env, who, url.searchParams, now);
+  if (pathname === "/admin/emails.csv" && req.method === "GET") return emailsCsv(env, who);
+  if (pathname === "/admin/reels" && req.method === "GET") return reelsPage(env, who, range, now);
   if (pathname === "/admin/profile" && req.method === "GET") return profilePage(env, who);
   if (pathname === "/admin/help" && req.method === "GET") return helpPage(env, who);
   if (pathname === "/admin/inbox" && req.method === "GET") return inboxPage(env, who, url.searchParams, now, null, req.headers.get("X-Inbox") === "panes");

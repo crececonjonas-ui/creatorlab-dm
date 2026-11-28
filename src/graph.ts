@@ -14,6 +14,7 @@ export interface Button {
   id: string;
   title: string;
   url?: string; // a link button; without one it's a next-step button with its own port
+  gate?: boolean; // Creator Lab DM: a link button that asks for an email before it opens (src/emails.ts)
 }
 export interface Bubble {
   text: string;
@@ -107,6 +108,7 @@ function cleanData(kind: Kind, d: any): any {
               .map((x: any, j) => {
                 const btn: Button = { id: pid(x?.id, `b${i}${j}`), title: str(x?.title, 20) };
                 if (typeof x?.url === "string") btn.url = str(x.url, 2000).trim();
+                if (btn.url !== undefined && x?.gate === true) btn.gate = true;
                 return btn;
               }),
           })),

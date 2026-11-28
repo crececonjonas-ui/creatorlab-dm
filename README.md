@@ -18,6 +18,8 @@ Funciona en tu propia cuenta de Cloudflare con la API oficial de Instagram. Tus 
 - **Contactos y etiquetas.** Todas las personas que te escribieron o comentaron, con buscador.
 - **Métricas.** Mensajes, personas alcanzadas, tasa de respuesta, clics y tus mejores automatizaciones.
 - **Envíos fiables.** Los mensajes se ponen en cola respetando el límite por hora de Instagram y se reintentan; los comentarios perdidos se recuperan y tu móvil puede avisarte si algo falla.
+- **Captura de email (exclusivo de Creator Lab DM).** Un botón con enlace puede pedir el email antes de entregar el recurso: el seguidor ve una mini-página tuya («Déjame tu email y te llevo directo a tu recurso»), acepta recibir tus emails y llega al enlace. Los emails quedan en la página **Emails** de tu consola, con descarga en CSV, y si quieres se envían solos a tu herramienta de email (Zapier, Make o un webhook). Quien ya te dejó su email no lo tiene que repetir.
+- **Ranking de reels (exclusivo de Creator Lab DM).** Para cada post o reel: cuánta gente comentó, cuántos pidieron el recurso, a cuántos les llegó el DM, cuántos abrieron el enlace y cuántos te dejaron su email. Así sabes qué contenido te trae leads, no solo visualizaciones.
 - **Respuestas con IA (beta, opcional).** Un asistente que responde DMs con tu voz. Apagado por defecto: todo lo anterior funciona sin él.
 
 ## Qué necesitas
@@ -103,6 +105,8 @@ Revisa tu instalación en directo y te dice, en palabras sencillas, qué funcion
 3. Haz clic en la tarjeta del mensaje y escribe el DM. Pon tu enlace en su botón.
 4. Haz clic en **Probar**. Te da un código de 3 cifras: envíalo por DM a tu cuenta desde otra cuenta para ver el flujo completo, tantas veces como quieras.
 5. Haz clic en **Publicar**. A partir de ahora, quien comente la palabra clave recibe el DM.
+
+**¿Quieres su email?** En el paso 3, pon el botón en **Abrir enlace**, pega el enlace de tu recurso y marca **Pedir email antes de abrir el enlace**. Cambia el texto de esa página y conecta tu herramienta de email en **Ajustes → Captura de email**.
 
 ## Cómo funciona, en palabras sencillas
 

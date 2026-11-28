@@ -10,6 +10,12 @@ FewChat is self-hosted Instagram DM automation for your own account: comment-to-
 
 **One link** (`SKOOL_LINK`, any link of the owner's: a site, a shop, a Skool community) is what automations and the AI send as `{{SKOOL_LINK}}`. When the AI setter is on, it never books calls, never discounts, never promises what isn't in the script.
 
+## Creator Lab DM's own features (`src/emails.ts`)
+
+- **Email capture.** `Button.gate` (graph.ts, link buttons only; the editor's "Pedir email antes de abrir el enlace") goes into `flow_sends.gates` (JSON ids) when sent. `flowClick` (flows.ts) counts the click, then shows `emailForm` instead of redirecting; the form POSTs to the same `/f/<send>/<button>`, `emailSubmit` validates (email + required consent), `INSERT OR IGNORE` into `emails` (unique per lead, automation, email), POSTs JSON to `email_webhook` (setting, https only) on a new row (failures go to `errors` as "email webhook", never block the link) and 303s to the link. A lead who already left an email skips the form. Console: `/admin/emails` (list, search), `/admin/emails.csv` (formula-safe cells), the email in the thread's side panel; page words and webhook in Settings (`email_page_title`, `email_page_text`, `email_webhook`). Migration `migrations/emails.sql`.
+- **Reel ranking** `/admin/reels?range=`: `reelStats` groups `comments` by `media_id`: everyone who commented, who matched a keyword (`trigger_id > 0`), whose comment DM was sent, who clicked a link of that automation (`flow_sends.clicked_at`) and who left an email through it. Names come from `recentMedia` (last 50 posts); older ones show as "Post <id>".
+- Tests: `test/emails.test.ts`.
+
 ## Where your stuff lives
 
 Everything that is the owner's is git-ignored, so `git pull` never collides with it:

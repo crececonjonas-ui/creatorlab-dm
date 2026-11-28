@@ -46,6 +46,14 @@ const HELP: [q: string, a: string][] = [
     "Un comentario no recibió DM. ¿Qué pasó?",
     "Cada persona recibe un DM por automatización, así que un segundo comentario se ignora. Instagram también limita las respuestas privadas por hora: pasado el límite esperan en cola y salen cuando hay hueco. Los fallos aparecen en «Problemas de entrega» en Inicio.",
   ],
+  [
+    "¿Cómo consigo el email de quien pide mi recurso?",
+    "En la automatización, abre el mensaje, pon el botón en «Abrir enlace» y marca «Pedir email antes de abrir el enlace». Al tocarlo verán una página tuya que pide su email antes de llevarles al recurso. Los emails aparecen en Emails, con descarga en CSV, y en Ajustes puedes conectar tu herramienta de email.",
+  ],
+  [
+    "¿Qué es el ranking de reels?",
+    "Una tabla con cada post o reel en el que alguien comentó una palabra clave: cuántos comentaron, pidieron el recurso, recibieron el DM, abrieron el enlace y dejaron su email. Te dice qué contenido te trae leads de verdad.",
+  ],
   ["¿Dónde está el interruptor de la IA?", "La IA tiene su propia página. Actívala o desactívala ahí para toda la cuenta, o desde cualquier conversación de la Bandeja solo para esa conversación."],
 ];
 

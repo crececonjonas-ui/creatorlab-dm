@@ -565,7 +565,7 @@ function card(n) {
     body.push(statsRow([[fmt(sent), "Enviados"], [pct(st.opened || 0, sent), "Abiertos"], [pct(st.clicked || 0, sent), "Clics"]]));
     d.bubbles.forEach(function (b) {
       body.push(h("div", { class: "bb" }, [h("div", { class: "tx" }, richText(b.text))].concat(b.buttons.map(function (x) {
-        return h("div", { class: "bt" }, [x.title || "Botón", x.url !== undefined ? h("span", { icon: "link" }) : null, sent ? h("small", { text: "CTR " + pct(ports[x.id] || 0, sent) }) : null, x.url === undefined ? port(n.id, x.id) : null]);
+        return h("div", { class: "bt" }, [x.title || "Botón", x.url !== undefined ? h("span", { icon: "link" }) : null, x.gate ? h("small", { text: "✉ pide email" }) : null, sent ? h("small", { text: "CTR " + pct(ports[x.id] || 0, sent) }) : null, x.url === undefined ? port(n.id, x.id) : null]);
       }))));
     });
     d.quick_replies.forEach(function (q) { body.push(h("div", { class: "qr" }, [q.title || "Respuesta rápida", sent ? h("small", { text: pct(ports[q.id] || 0, sent) }) : null, port(n.id, q.id)])); });
@@ -1036,7 +1036,7 @@ function messageForm(n) {
     var cnt = h("span", { class: "cnt" });
     function count() { var max = b.buttons.length ? 640 : 1000; cnt.textContent = b.text.length + " / " + max; cnt.className = "cnt" + (b.text.length > max ? " bad" : ""); }
     count();
-    var ta = inp(b.text, function (v) { b.text = v; count(); }, { rows: 4, maxlength: 1000, placeholder: "yoooo what up! tap the button below and I'll send it over" });
+    var ta = inp(b.text, function (v) { b.text = v; count(); }, { rows: 4, maxlength: 1000, placeholder: "¡holaaa! toca el botón de abajo y te lo mando" });
     var g = h("div", { class: "grp" }, [
       h("div", { class: "rw" }, [lbl("Texto " + (i + 1), cnt), d.bubbles.length > 1 ? xBtn(function () { d.bubbles.splice(i, 1); }, "Quitar este texto") : null]),
       ta,
@@ -1045,10 +1045,16 @@ function messageForm(n) {
     b.buttons.forEach(function (x, j) {
       g.appendChild(h("div", { class: "rw" }, [
         inp(x.title, function (v) { x.title = v; }, { maxlength: 20, placeholder: "Título del botón" }),
-        pick(x.url === undefined ? "next" : "url", { next: "Siguiente paso", url: "Abrir enlace" }, function (v) { if (v === "url") x.url = x.url || ""; else delete x.url; }),
+        pick(x.url === undefined ? "next" : "url", { next: "Siguiente paso", url: "Abrir enlace" }, function (v) { if (v === "url") x.url = x.url || ""; else { delete x.url; delete x.gate; } }),
         xBtn(function () { b.buttons.splice(j, 1); })
       ]));
-      if (x.url !== undefined) g.appendChild(inp(x.url, function (v) { x.url = v; }, { placeholder: "https://...  or {{SKOOL_LINK}}" }));
+      if (x.url !== undefined) {
+        g.appendChild(inp(x.url, function (v) { x.url = v; }, { placeholder: "https://...  o {{SKOOL_LINK}}" }));
+        // Creator Lab DM: ask for an email before the link opens (src/emails.ts).
+        var cb = h("input", { type: "checkbox", checked: !!x.gate, disabled: RO, style: "width:auto;margin:0" });
+        cb.addEventListener("change", function () { if (cb.checked) x.gate = true; else delete x.gate; changed(true); });
+        g.appendChild(h("label", { style: "display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0 10px;cursor:pointer" }, [cb, "Pedir email antes de abrir el enlace"]));
+      }
     });
     add(g, more("+ Añadir botón", function () { b.buttons.push({ id: rid("b"), title: "", url: undefined }); }, b.buttons.length >= 3));
     out.push(g);
@@ -1074,8 +1080,8 @@ function conditionForm(n) {
   d.rules.forEach(function (r, i) {
     var row = [pick(r.field, FIELDS, function (v) { r.field = v; r.value = ""; }), pick(r.op, { is: "is / yes", not: "is not / no" }, function (v) { r.op = v; })];
     var val = r.field === "stage" ? pick(r.value || "", Object.assign({ "": "Elige una etapa" }, stageOpts()), function (v) { r.value = v; })
-      : r.field === "tag" ? inp(r.value, function (v) { r.value = v; }, { list: "fe-tags", placeholder: "tag" })
-      : r.field === "keyword" ? inp(r.value, function (v) { r.value = v; }, { placeholder: "price, cost" }) : null;
+      : r.field === "tag" ? inp(r.value, function (v) { r.value = v; }, { list: "fe-tags", placeholder: "etiqueta" })
+      : r.field === "keyword" ? inp(r.value, function (v) { r.value = v; }, { placeholder: "precio, cuánto" }) : null;
     out.push(h("div", { class: "grp" }, [h("div", { class: "rw" }, row.concat([xBtn(function () { d.rules.splice(i, 1); })])), val, r.field === "follows" ? h("p", { class: "hint", text: "Se lo pregunta a Instagram en directo. Solo se sabe después de que hayan escrito o tocado algo, así que en una ejecución por comentario cuenta como no." }) : null]));
   });
   out.push(more("+ Añadir condición", function () { d.rules.push({ field: "tag", op: "is", value: "" }); }, d.rules.length >= 10));
@@ -1084,7 +1090,7 @@ function conditionForm(n) {
 function actionForm(n) {
   var d = n.data, out = [tagList()];
   d.actions.forEach(function (a, i) {
-    var val = a.type === "add_tag" || a.type === "remove_tag" ? inp(a.value, function (v) { a.value = v; }, { list: "fe-tags", placeholder: "tag" })
+    var val = a.type === "add_tag" || a.type === "remove_tag" ? inp(a.value, function (v) { a.value = v; }, { list: "fe-tags", placeholder: "etiqueta" })
       : a.type === "set_stage" ? pick(a.value || "", Object.assign({ "": "Elige una etapa" }, stageOpts()), function (v) { a.value = v; })
       : a.type === "start_automation" ? pick(a.value || "", autoOpts(), function (v) { a.value = v; }) : null;
     out.push(h("div", { class: "grp" }, [h("div", { class: "rw" }, [pick(a.type, ACTS, function (v) { a.type = v; a.value = ""; }), xBtn(function () { d.actions.splice(i, 1); })]), val]));

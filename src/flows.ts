@@ -29,6 +29,7 @@ export { findByName };
 
 // Button links go through /f/<send id>/<button> on the Worker so clicks count; cron sends have no request to read it from.
 import { ORIGIN } from "./brand";
+import { emailForm, emailSubmit } from "./emails";
 export { ORIGIN };
 
 export interface FlowSend {
@@ -150,15 +151,17 @@ export function buildMessage(
   qrs: QuickReply[],
   sendId: number,
   link: string,
-): { message: object; text: string; url: string | null; urls: Record<string, string> } {
+): { message: object; text: string; url: string | null; urls: Record<string, string>; gates: string[] } {
   const [text] = fillLink([b.text], link);
   const buttons: object[] = [];
   const labels: string[] = [];
   const urls: Record<string, string> = {};
+  const gates: string[] = [];
   for (const x of b.buttons) {
     if (x.url !== undefined) {
       const url = fillLink([x.url], link)[0];
       urls[x.id] = url;
+      if (x.gate) gates.push(x.id);
       buttons.push({ type: "web_url", url: `${ORIGIN}/f/${sendId}/${x.id}`, title: x.title });
       labels.push(`${x.title} (${url})`);
     } else {
@@ -175,10 +178,10 @@ export function buildMessage(
       buttons.push({ type: "postback", ...q });
       labels.push(q.title);
     }
-    return { message: { attachment: { type: "template", payload: { template_type: "button", text, buttons } } }, text: shown(labels), url, urls };
+    return { message: { attachment: { type: "template", payload: { template_type: "button", text, buttons } } }, text: shown(labels), url, urls, gates };
   }
-  if (quick.length) return { message: { text, quick_replies: quick.map((q) => ({ content_type: "text", ...q })) }, text: shown(quick.map((q) => q.title)), url, urls };
-  return { message: { text }, text, url, urls };
+  if (quick.length) return { message: { text, quick_replies: quick.map((q) => ({ content_type: "text", ...q })) }, text: shown(quick.map((q) => q.title)), url, urls, gates };
+  return { message: { text }, text, url, urls, gates };
 }
 
 async function post(token: string, recipient: Recipient, message: object): Promise<{ recipient_id?: string; message_id: string }> {
@@ -242,8 +245,8 @@ export async function sendFlowMessage(
   }
   // A private reply's recipient_id is the commenter's IGSID, which is what the thread is keyed on.
   const lead_id = res.recipient_id ?? leadId;
-  await env.DB.prepare(`UPDATE flow_sends SET status = 'sent', mid = ?2, url = ?3, urls = ?4, subscriber_id = ?5 WHERE id = ?1`)
-    .bind(sendId, res.message_id, built.url, Object.keys(built.urls).length ? JSON.stringify(built.urls) : null, lead_id)
+  await env.DB.prepare(`UPDATE flow_sends SET status = 'sent', mid = ?2, url = ?3, urls = ?4, subscriber_id = ?5, gates = ?6 WHERE id = ?1`)
+    .bind(sendId, res.message_id, built.url, Object.keys(built.urls).length ? JSON.stringify(built.urls) : null, lead_id, built.gates.length ? JSON.stringify(built.gates) : null)
     .run();
   return { mid: res.message_id, text, lead_id };
 }
@@ -716,15 +719,21 @@ export async function runDueFlows(env: Env, now: number): Promise<void> {
   }
 }
 
-// GET /f/<send id>[/<button>]: count the click, then off to the real link.
-export async function flowClick(env: Env, id: number, button: string | null, now: number): Promise<Response> {
-  const send = await env.DB.prepare(`SELECT url, urls FROM flow_sends WHERE id = ?1`).bind(id).first<{ url: string | null; urls: string | null }>();
+// GET /f/<send id>[/<button>]: count the click, then off to the real link. A button that asks for an email first
+// (Creator Lab DM) shows the form instead, and its POST keeps the email and then goes to the link (src/emails.ts).
+export async function flowClick(env: Env, id: number, button: string | null, now: number, req?: Request): Promise<Response> {
+  const send = await env.DB.prepare(`SELECT url, urls, gates, subscriber_id, trigger_id FROM flow_sends WHERE id = ?1`)
+    .bind(id)
+    .first<{ url: string | null; urls: string | null; gates: string | null; subscriber_id: string; trigger_id: number }>();
   const url = button ? (JSON.parse(send?.urls ?? "{}") as Record<string, string>)[button] : send?.url;
   if (!url) return new Response("not found", { status: 404 });
+  const gated = Boolean(button && (JSON.parse(send?.gates ?? "[]") as string[]).includes(button));
+  if (gated && req?.method === "POST") return emailSubmit(env, req, { id, button: button!, url, subscriber_id: send!.subscriber_id, trigger_id: send!.trigger_id }, now);
   await env.DB.batch([
     env.DB.prepare(`INSERT OR IGNORE INTO flow_taps (send_id, port, created_at, done_at) VALUES (?1, ?2, ?3, ?3)`).bind(id, button ?? "url", now),
     env.DB.prepare(`UPDATE flow_sends SET clicked_at = COALESCE(clicked_at, ?2) WHERE id = ?1`).bind(id, now),
   ]);
+  if (gated) return emailForm(env, send!.subscriber_id, url);
   return Response.redirect(url, 302);
 }
 

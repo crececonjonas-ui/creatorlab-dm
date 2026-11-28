@@ -161,6 +161,8 @@ describe("the shell and its other pages", () => {
     expect([...html.matchAll(/<a class="nv[^"]*" href="([^"]+)" title="([^"]+)"/g)].map((m) => `${m[2]} ${m[1]}`)).toEqual([
       "Inicio /admin/dashboard",
       "Contactos /admin/contacts",
+      "Emails /admin/emails",
+      "Reels /admin/reels",
       "Automatizaciones /admin/automations",
       "IA /admin/ai",
       "Bandeja /admin/inbox",
