@@ -68,31 +68,31 @@ describe("home", () => {
     const now = Date.now();
     await seed(env, now);
     const html = await get(env, "/admin/dashboard");
-    expect(tile(html, "Messages received")).toEqual(["5", "+400%"]); // 4 comments-turned-DMs + 1 reply; the tap isn't one
-    expect(tile(html, "People who messaged")).toEqual(["4", "+300%"]);
-    expect(tile(html, "Automation reach")).toEqual(["4", "+300%"]);
-    expect(tile(html, "Reply rate")).toEqual(["25%", "+25 pts"]);
-    expect(tile(html, "Click-through rate")).toEqual(["50%", "+50 pts"]);
+    expect(tile(html, "Mensajes recibidos")).toEqual(["5", "+400%"]); // 4 comments-turned-DMs + 1 reply; the tap isn't one
+    expect(tile(html, "Personas que escribieron")).toEqual(["4", "+300%"]);
+    expect(tile(html, "Alcance de automatizaciones")).toEqual(["4", "+300%"]);
+    expect(tile(html, "Tasa de respuesta")).toEqual(["25%", "+25 pts"]);
+    expect(tile(html, "Tasa de clics")).toEqual(["50%", "+50 pts"]);
     // The funnel: share of the four who got a DM.
     const row = (label: string) => html.match(new RegExp(`<div class="fb-l">${label}.*?<b>(\\d+)</b>([^<]*)`, "s"))?.slice(1);
-    expect(row("Got an automation DM")).toEqual(["4", "100%"]);
-    expect(row("Opened it")).toEqual(["2", "50%"]);
-    expect(row("Tapped a button")).toEqual(["2", "50%"]);
-    expect(row("Opened a link button")).toEqual(["1", "100%"]); // of the one person whose DM had a link button
-    expect(html).toContain("of 1 who got one");
-    expect(html).not.toContain("Link opens aren't shown");
-    expect(row("Replied")).toEqual(["1", "25%"]);
+    expect(row("Recibió un DM de automatización")).toEqual(["4", "100%"]);
+    expect(row("Lo abrió")).toEqual(["2", "50%"]);
+    expect(row("Tocó un botón")).toEqual(["2", "50%"]);
+    expect(row("Abrió un botón con enlace")).toEqual(["1", "100%"]); // of the one person whose DM had a link button
+    expect(html).toContain("de 1 que lo recibieron");
+    expect(html).not.toContain("No se muestran aperturas de enlaces");
+    expect(row("Respondió")).toEqual(["1", "25%"]);
     // Ranked automations and what started them.
-    expect(html).toMatch(/<a class="nm" href="\/admin\/flows\/5">Free guide<\/a><small>Comment keyword · GUIDE · Live<\/small><\/td>\s*<td class="r">4<\/td><td class="r wide">50%<\/td><td class="r wide">2<\/td><td class="r">50%<\/td>/);
-    expect(row("Comment keyword")).toEqual(["4", "100%"]);
-    expect(html).toContain("<b>5</b> contacts");
-    expect(html).toContain("Arrows compare with the 7 days before");
-    expect(html).toContain("<b>1</b> automations live");
-    expect(html).not.toMatch(/AI messages|Handoffs|Skool/); // the setter has its own page
+    expect(html).toMatch(/<a class="nm" href="\/admin\/flows\/5">Free guide<\/a><small>Palabra clave en comentario · GUIDE · Activa<\/small><\/td>\s*<td class="r">4<\/td><td class="r wide">50%<\/td><td class="r wide">2<\/td><td class="r">50%<\/td>/);
+    expect(row("Palabra clave en comentario")).toEqual(["4", "100%"]);
+    expect(html).toContain("<b>5</b> contactos");
+    expect(html).toContain("Las flechas comparan con los 7 días anteriores");
+    expect(html).toContain("<b>1</b> automatizaciones activas");
+    expect(html).not.toMatch(/Mensajes enviados por la IA|Traspasos|Skool/); // the setter has its own page
 
     const all = await get(env, "/admin/dashboard?range=all");
-    expect(tile(all, "Automation reach")).toEqual(["5", "All time"]);
-    expect(tile(all, "Reply rate")).toEqual(["20%", "All time"]);
+    expect(tile(all, "Alcance de automatizaciones")).toEqual(["5", "Todo el tiempo"]);
+    expect(tile(all, "Tasa de respuesta")).toEqual(["20%", "Todo el tiempo"]);
   });
 
   it("the reviewer sees test threads only, and an empty account reads as empty, not broken", async () => {
@@ -101,21 +101,21 @@ describe("home", () => {
     await seed(env, now);
     await inbound(env, "77", "SETTERTEST hello", now - MIN);
     const rv = await get(env, "/admin/dashboard", "rv");
-    expect(tile(rv, "People who messaged")?.[0]).toBe("1");
-    expect(tile(rv, "Automation reach")?.[0]).toBe("0");
-    expect(tile(rv, "Reply rate")?.[0]).toBe("–");
-    expect(rv).toContain("No automation DMs went out in this range.");
+    expect(tile(rv, "Personas que escribieron")?.[0]).toBe("1");
+    expect(tile(rv, "Alcance de automatizaciones")?.[0]).toBe("0");
+    expect(tile(rv, "Tasa de respuesta")?.[0]).toBe("–");
+    expect(rv).toContain("No salió ningún DM de automatización en este periodo.");
     // Links typed into the text can't be counted: say so instead of showing a zero.
     await env.DB.prepare(`UPDATE flow_sends SET urls = NULL`).run();
     const typed = await get(env, "/admin/dashboard");
-    expect(typed).toContain("Link opens aren't shown");
-    expect(typed).not.toContain("Opened a link button");
-    expect(rv).not.toContain("Delivery problems");
+    expect(typed).toContain("No se muestran aperturas de enlaces");
+    expect(typed).not.toContain("Abrió un botón con enlace");
+    expect(rv).not.toContain("Problemas de entrega");
 
     const empty = await get(makeEnv(), "/admin/dashboard");
-    expect(tile(empty, "Messages received")).toEqual(["0", "No change"]);
-    expect(empty).toContain("No messages in this range yet.");
-    expect(empty).toContain("Nothing ran in this range.");
+    expect(tile(empty, "Mensajes recibidos")).toEqual(["0", "Sin cambios"]);
+    expect(empty).toContain("Aún no hay mensajes en este periodo.");
+    expect(empty).toContain("No se ejecutó nada en este periodo.");
   });
 
   it("days are the viewer's days: the tz cookie moves the buckets", () => {
@@ -159,27 +159,27 @@ describe("the shell and its other pages", () => {
     const env = makeEnv();
     const html = await get(env, "/admin/contacts");
     expect([...html.matchAll(/<a class="nv[^"]*" href="([^"]+)" title="([^"]+)"/g)].map((m) => `${m[2]} ${m[1]}`)).toEqual([
-      "Home /admin/dashboard",
-      "Contacts /admin/contacts",
-      "Automation /admin/automations",
-      "AI /admin/ai",
-      "Inbox /admin/inbox",
-      "Settings /admin/settings",
-      "My Profile /admin/profile",
+      "Inicio /admin/dashboard",
+      "Contactos /admin/contacts",
+      "Automatizaciones /admin/automations",
+      "IA /admin/ai",
+      "Bandeja /admin/inbox",
+      "Ajustes /admin/settings",
+      "Mi perfil /admin/profile",
     ]);
     // The last thing in the sidebar is the light / dark toggle; Help is reached from My Profile.
-    expect(html.indexOf('onclick="flipTheme()"')).toBeGreaterThan(html.indexOf('title="My Profile"'));
-    expect(html).toMatch(/<button type="button" class="nv" onclick="flipTheme\(\)"[^>]*>.*Dark mode.*Light mode.*<\/button><\/div><\/aside>/s);
-    expect(html).not.toContain('title="Help"');
-    expect(html).toContain('<a class="nv on" href="/admin/contacts" title="Contacts" aria-current="page">');
-    expect(html.indexOf('aria-label="Collapse navigation"')).toBeGreaterThan(html.indexOf('title="Settings"'));
-    expect(html.indexOf('aria-label="Collapse navigation"')).toBeLessThan(html.indexOf('title="My Profile"'));
-    expect(html).toContain("<h1>Contacts</h1>");
+    expect(html.indexOf('onclick="flipTheme()"')).toBeGreaterThan(html.indexOf('title="Mi perfil"'));
+    expect(html).toMatch(/<button type="button" class="nv" onclick="flipTheme\(\)"[^>]*>.*Modo oscuro.*Modo claro.*<\/button><\/div><\/aside>/s);
+    expect(html).not.toContain('title="Ayuda"');
+    expect(html).toContain('<a class="nv on" href="/admin/contacts" title="Contactos" aria-current="page">');
+    expect(html.indexOf('aria-label="Plegar navegación"')).toBeGreaterThan(html.indexOf('title="Ajustes"'));
+    expect(html.indexOf('aria-label="Plegar navegación"')).toBeLessThan(html.indexOf('title="Mi perfil"'));
+    expect(html).toContain("<h1>Contactos</h1>");
     // The connected account, once Instagram has told us who it is (cached, so pages don't wait on Instagram).
     await db.setSetting(env.DB, "ig_profile", JSON.stringify({ username: "yourhandle", name: "Sam <Lee>", pic: null, at: Date.now() }));
     const named = await get(env, "/admin/help");
     expect(named).toContain("Sam &#60;Lee&#62;<small>@yourhandle</small>");
-    expect(named).toContain("Why didn't a DM send?");
+    expect(named).toContain("¿Por qué no se envió un DM?");
     const profile = await get(env, "/admin/profile");
     expect(profile).toContain('href="/logout"');
     expect(profile).toContain('href="/admin/help"');
@@ -198,13 +198,13 @@ describe("the shell and its other pages", () => {
     const names = (html: string) => [...html.matchAll(/<a class="ct-row" href="\/admin\/inbox\/(\w+)"/g)].map((m) => m[1]);
     const all = await get(env, "/admin/contacts");
     expect(names(all)).toEqual(["2", "3", "1"]);
-    expect(all).toContain("3 contacts");
+    expect(all).toContain("3 contactos");
     expect(all).toContain("<b>Alpha One</b><small>@alpha</small>");
     expect(all).toMatch(/<span>buyer<\/span><span>2<\/span>/);
     expect(names(await get(env, "/admin/contacts?tag=buyer"))).toEqual(["3", "1"]);
     expect(names(await get(env, "/admin/contacts?q=%40beta_"))).toEqual(["2"]); // _ is a literal, not a wildcard
     expect(names(await get(env, "/admin/contacts?q=one"))).toEqual(["1"]);
-    expect(await get(env, "/admin/contacts?q=zzz")).toContain("Nobody matches");
+    expect(await get(env, "/admin/contacts?q=zzz")).toContain("Nadie coincide");
     expect(names(await get(env, "/admin/contacts", "rv"))).toEqual(["3"]);
   });
 

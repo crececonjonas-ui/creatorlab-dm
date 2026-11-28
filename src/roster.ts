@@ -202,7 +202,7 @@ export async function customerLine(d1: D1Database, leadId: string): Promise<stri
     .prepare(`SELECT status, joined_at, left_at, ltv_cents FROM roster WHERE subscriber_id = ?1 ORDER BY status = 'active' DESC, joined_at DESC LIMIT 1`)
     .bind(leadId)
     .first<{ status: Tab; joined_at: number | null; left_at: number | null; ltv_cents: number }>();
-  const month = (t: number | null) => (t ? new Date(t).toLocaleDateString("es-ES", { month: "short", year: "numeric", timeZone: "UTC" }) : "?");
+  const month = (t: number | null) => (t ? new Date(t).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "?");
   if (r?.status === "active") return `already a paying member of ${COMMUNITY} (joined ${month(r.joined_at)})`;
   if (r?.status === "churned")
     return `former member of ${COMMUNITY}: joined ${month(r.joined_at)}, left ${month(r.left_at)}, paid $${Math.round(r.ltv_cents / 100)} in total`;

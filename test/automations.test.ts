@@ -284,7 +284,7 @@ describe("the canvas: draft, publish, branching runs", () => {
     edited.nodes.find((n) => n.id === "m2")!.data.bubbles = [{ text: "edited path", buttons: [] }];
     await api(env, `/admin/flows/${id}/draft`, { graph: edited });
     const list = await (await get(env, "/admin/automations")).text();
-    expect(list).toContain("unpublished changes");
+    expect(list).toContain("cambios sin publicar");
     const lastSend = async (lead: string) => (await env.DB.prepare(`SELECT MAX(id) AS id FROM flow_sends WHERE subscriber_id = ?1`).bind(lead).first<{ id: number }>())!.id;
     await post(env, dm("n1", "start", "222"));
     await post(env, tap("YouTube", `b:${await lastSend("222")}:yt`, "222"));
@@ -305,7 +305,7 @@ describe("the canvas: draft, publish, branching runs", () => {
     const res = await api(env, `/admin/flows/${id}/publish`, { graph: bad });
     expect(res.status).toBe(400);
     const { problems } = (await res.json()) as { problems: string[] };
-    expect(problems).toEqual(["When...: add at least one keyword (or * for anything).", "Send Message #3: add some text.", "Send Message #3: every button needs a title."]);
+    expect(problems).toEqual(["Cuando...: añade al menos una palabra clave (o * para cualquier cosa).", "Enviar mensaje #3: añade algo de texto.", "Enviar mensaje #3: cada botón necesita un título."]);
     expect((await getT(env, id))?.enabled).toBe(0);
   });
 
@@ -346,17 +346,17 @@ describe("the canvas: draft, publish, branching runs", () => {
     g.nodes.find((n) => n.id === "m1")!.data.bubbles.push({ text: "second text can't go as a private reply", buttons: [] });
     g.edges.push({ from: "m1", port: "next", to: "m2" });
     await api(env, `/admin/flows/${id}/publish`, { graph: g });
-    await post(env, comment("send the LINK"));
+    await post(env, comment("send the ENLACE"));
     expect(sends()).toHaveLength(1);
     expect(sends()[0].body.recipient).toEqual({ comment_id: "c1" });
-    expect(textOf(sent()[0])).toBe("yoooo! tap below and I'll send it over 👇");
+    expect(textOf(sent()[0])).toBe("¡holaaa! toca abajo y te lo mando 👇");
     expect((await env.DB.prepare(`SELECT tag FROM lead_tags`).first<{ tag: string }>())?.tag).toBe("commenter");
     const reply = calls.find((c) => c.url.includes("/c1/replies"));
     expect(reply).toBeTruthy();
-    await post(env, tap("Send it", "b:1:send"));
-    expect(sent()[1].attachment.payload).toMatchObject({ text: "here you go 🎁", buttons: [{ type: "web_url", url: `${ORIGIN}/f/2/open`, title: "Open" }] });
+    await post(env, tap("Envíamelo", "b:1:send"));
+    expect(sent()[1].attachment.payload).toMatchObject({ text: "aquí lo tienes 🎁", buttons: [{ type: "web_url", url: `${ORIGIN}/f/2/open`, title: "Abrir" }] });
     // Comment again: one DM per person per automation.
-    await post(env, comment("LINK again", "c2"));
+    await post(env, comment("ENLACE again", "c2"));
     expect(sends()).toHaveLength(2);
   });
 });
@@ -372,16 +372,16 @@ describe("the Automations page", () => {
 
     let html = await (await get(env, "/admin/automations?sort=name&order=asc")).text();
     expect(html.indexOf("Alpha story")).toBeLessThan(html.indexOf("Zeta guide"));
-    expect(html).toMatch(/st-b live">LIVE<\/span><span>Zeta guide/);
-    expect(html).toMatch(/st-b draft">DRAFT<\/span><span>Alpha story/);
-    expect(html).toContain('<span class="chip">GUIDE</span>');
+    expect(html).toMatch(/st-b live">ACTIVA<\/span><span>Zeta guide/);
+    expect(html).toMatch(/st-b draft">BORRADOR<\/span><span>Alpha story/);
+    expect(html).toContain('<span class="chip">GUIA</span>');
 
     await worker.fetch(form("/admin/automations/folders", { act: "create", name: "Stories" }), env, ctx);
     await worker.fetch(form(`/admin/automations/${b}/move`, { folder: "Stories" }), env, ctx);
     html = await (await get(env, "/admin/automations")).text();
     expect(html).toMatch(/<a href="[^"]*folder=Stories"><svg[^>]*>.*?<\/svg><span>Stories<\/span> <small>1<\/small>/);
     expect(html).toContain('<a href="/admin/automations?tab=trash">'); // Trash is a link under the folders
-    expect(html).toContain("<h2>My Automations</h2>");
+    expect(html).toContain("<h2>Mis automatizaciones</h2>");
     expect(html).not.toContain("Alpha story");
     expect(await (await get(env, "/admin/automations?folder=Stories")).text()).toContain("Alpha story");
     expect(await (await get(env, "/admin/automations?q=alpha")).text()).toContain("Alpha story"); // search covers every folder
@@ -394,8 +394,8 @@ describe("the Automations page", () => {
 
     await worker.fetch(form(`/admin/automations/${a}/toggle`), env, ctx);
     expect((await getT(env, a))?.enabled).toBe(0);
-    expect(await (await get(env, "/admin/automations")).text()).toMatch(/st-b off">OFF<\/span><span>Zeta guide/);
-    await post(env, dm("m1", "guide"));
+    expect(await (await get(env, "/admin/automations")).text()).toMatch(/st-b off">APAGADA<\/span><span>Zeta guide/);
+    await post(env, dm("m1", "guia"));
     expect(sends()).toHaveLength(0);
     await worker.fetch(form(`/admin/automations/${a}/toggle`), env, ctx);
 
@@ -406,7 +406,7 @@ describe("the Automations page", () => {
 
     await worker.fetch(form(`/admin/automations/${a}/delete`), env, ctx);
     expect((await getT(env, a))?.enabled).toBe(0);
-    await post(env, dm("m2", "guide"));
+    await post(env, dm("m2", "guia"));
     expect(sends()).toHaveLength(0);
     expect(await (await get(env, "/admin/automations?tab=trash")).text()).toContain("Zeta guide");
     await worker.fetch(form(`/admin/automations/${a}/restore`), env, ctx);
@@ -417,7 +417,7 @@ describe("the Automations page", () => {
     expect((await worker.fetch(form(`/admin/automations/${a}/purge`), env, ctx)).status).toBe(400); // only from Trash
 
     const basic = await (await get(env, "/admin/automations?tab=basic")).text();
-    expect(basic).toContain("Default Reply");
+    expect(basic).toContain("Respuesta por defecto");
     expect(basic).toContain('name="template" value="welcome"');
     expect((await worker.fetch(form(`/admin/automations/${a}/delete`, {}, "rv"), env, ctx)).status).toBe(403);
   });
@@ -428,8 +428,8 @@ describe("stats", () => {
     const env = await connected();
     const id = await newAutomation(env, "dm");
     await api(env, `/admin/flows/${id}/publish`, {});
-    await post(env, dm("m1", "guide", "111"));
-    await post(env, dm("m2", "guide", "222"));
+    await post(env, dm("m1", "guia", "111"));
+    await post(env, dm("m2", "guia", "222"));
     const mid = (await env.DB.prepare(`SELECT mid FROM flow_sends WHERE subscriber_id = '111'`).first<{ mid: string }>())!.mid;
     const read = (from: string, m: string, to = ME) => ({ object: "instagram", entry: [{ id: ME, time: 1, messaging: [{ sender: { id: from }, recipient: { id: to }, timestamp: ++at, read: { mid: m } }] }] });
     await post(env, read(ME, mid, "111")); // The owner reading the thread themselves: not the lead
@@ -484,8 +484,8 @@ describe("stats", () => {
     expect(sends()).toHaveLength(2);
     // Taps in a test run work like the real thing.
     const testSend = await env.DB.prepare(`SELECT id FROM flow_sends WHERE trigger_id = ?1 ORDER BY id DESC`).bind(-id).first<{ id: number }>();
-    await post(env, tap("Send it", `b:${testSend!.id}:send`));
-    expect(textOf(sent()[2])).toBe("here you go 🎁");
+    await post(env, tap("Envíamelo", `b:${testSend!.id}:send`));
+    expect(textOf(sent()[2])).toBe("aquí lo tienes 🎁");
     // None of it counts for the real automation, and it isn't listed anywhere.
     expect((await env.DB.prepare(`SELECT COUNT(*) n FROM flow_sends WHERE trigger_id = ?1`).bind(id).first<{ n: number }>())!.n).toBe(0);
     expect(await (await get(env, "/admin/automations")).text()).not.toContain(`test of #${id}`);
@@ -512,21 +512,21 @@ describe("Next Post or Reel", () => {
     const env = await connected();
     const id = await armed(env);
     expect((await getT(env, id))!.media_id).toBe(NEXT_POST);
-    expect(await (await get(env, "/admin/automations")).text()).toContain("User comments on next Post or Reel");
+    expect(await (await get(env, "/admin/automations")).text()).toContain("El usuario comenta en el siguiente post o reel");
 
     posts = [{ id: "old1", timestamp: ig(-60) }];
-    await post(env, comment("send the LINK", "c1", LEAD, "old1"));
+    await post(env, comment("send the ENLACE", "c1", LEAD, "old1"));
     expect(sends()).toHaveLength(0); // posted before it was armed
 
     // The new reel's first comment beats the cron: it still gets the DM.
     posts = [{ id: "reel2", timestamp: ig(1) }, { id: "old1", timestamp: ig(-60) }];
-    await post(env, comment("LINK pls", "c2", "lead2", "reel2"));
+    await post(env, comment("ENLACE pls", "c2", "lead2", "reel2"));
     expect(sends()).toHaveLength(1);
     expect(sends()[0].body.recipient).toEqual({ comment_id: "c2" });
     const t = (await getT(env, id))!;
     expect(t.media_id).toBe("reel2");
     expect(t.draft === null || (JSON.parse(t.draft) as Graph).trigger.media_id === "reel2").toBe(true);
-    expect(await (await get(env, "/admin/automations")).text()).toContain("User comments on specific Post or Reel");
+    expect(await (await get(env, "/admin/automations")).text()).toContain("El usuario comenta en un post o reel concreto");
     // Locked: a newer post doesn't move it.
     posts = [{ id: "reel3", timestamp: ig(5) }, ...posts];
     await lockNextPost(env.DB, "tok", Date.now());
@@ -558,7 +558,7 @@ describe("Next Post or Reel", () => {
     g.trigger.media_id = NEXT_POST;
     const res = await api(env, `/admin/flows/${b}/publish`, { graph: g });
     expect(res.status).toBe(400);
-    expect(JSON.stringify(await res.json())).toContain("already waiting for the next post");
+    expect(JSON.stringify(await res.json())).toContain("ya está esperando el siguiente post");
     await api(env, `/admin/flows/${a}/toggle`); // A off
     expect((await api(env, `/admin/flows/${b}/publish`, { graph: g })).status).toBe(200);
     await api(env, `/admin/flows/${a}/toggle`); // A can't come back on while B waits
@@ -673,10 +673,10 @@ describe("broadcast status on the Automations page", () => {
     const plain = await newAutomation(env);
     const page = await (await get(env, "/admin/automations")).text();
     const card = (id: number) => page.slice(page.indexOf(`href="/admin/flows/${id}"`), page.indexOf("</article>", page.indexOf(`href="/admin/flows/${id}"`)));
-    expect(card(ids[0])).toContain('<div class="bc paused"><b>Broadcast paused</b><span>0 sent of 330 · 75 reachable now · reached its cap of 330</span></div>');
-    expect(card(ids[1])).toContain(`<div class="bc scheduled"><b>Broadcast scheduled</b><span>starts <time data-t="${now + 3600_000}"></time> · 0 sent of 330 · 4 a minute · 75 reachable now</span>`);
-    expect(card(ids[2])).toContain('<div class="bc running"><b>Broadcast sending</b>');
-    expect(card(ids[3])).toContain('<div class="bc done"><b>Broadcast finished</b><span>0 sent of 330</span>');
+    expect(card(ids[0])).toContain('<div class="bc paused"><b>Envío masivo en pausa</b><span>0 enviados de 330 · 75 alcanzables ahora · reached its cap of 330</span></div>');
+    expect(card(ids[1])).toContain(`<div class="bc scheduled"><b>Envío masivo programado</b><span>empieza <time data-t="${now + 3600_000}"></time> · 0 enviados de 330 · 4 por minuto · 75 alcanzables ahora</span>`);
+    expect(card(ids[2])).toContain('<div class="bc running"><b>Envío masivo en curso</b>');
+    expect(card(ids[3])).toContain('<div class="bc done"><b>Envío masivo terminado</b><span>0 enviados de 330</span>');
     expect(card(plain)).not.toContain('class="bc');
   });
 });
@@ -711,8 +711,8 @@ describe("more than one trigger on an automation", () => {
     const page = await (await get(env, "/admin/automations")).text();
     const row = page.slice(page.indexOf(`href="/admin/flows/${id}"`));
     expect(row).toMatch(/mc-num runs">2</);
-    expect(row).toContain("User comments on specific Post or Reel");
-    expect(row).toContain('User sends a message that contains <span class="chip">STYLE</span>');
+    expect(row).toContain("El usuario comenta en un post o reel concreto");
+    expect(row).toContain('El usuario envía un mensaje que contiene <span class="chip">STYLE</span>');
     expect([...row.slice(0, row.indexOf("</article>")).matchAll(/class="sub">(\d+)</g)].map((m) => m[1])).toEqual(["1", "1"]);
     expect((await (await get(env, "/admin/automations?trigger=dm")).text())).toContain(`href="/admin/flows/${id}"`); // the trigger filter sees it
 
@@ -745,7 +745,7 @@ describe("more than one trigger on an automation", () => {
     );
     expect(g.trigger).toEqual({ source: "comment", keyword: "guide", media_id: "reel1", public_reply: "sent" });
     expect(g.more.map((x) => `${x.id} ${x.source} ${x.keyword}`)).toEqual(["a dm hi", "t4x2 story ", "e mention *"]);
-    expect(validate(g)).toContain("When...: trigger 3 needs at least one keyword (or * for anything).");
+    expect(validate(g)).toContain("Cuando...: el disparador 3 necesita al menos una palabra clave (o * para cualquier cosa).");
     expect(sanitize({ trigger: { source: "dm", keyword: "x" } }, fb).more).toEqual([]); // drafts from before
   });
 
@@ -758,7 +758,7 @@ describe("more than one trigger on an automation", () => {
     const res = await api(env, `/admin/flows/${b}/publish`, { graph: g });
     expect(res.status).toBe(400);
     expect(((await res.json()) as { problems: string[] }).problems).toEqual([
-      `When...: "Untitled automation" already answers the DM keyword STYLE. A DM keyword can start only one automation, so take it off that one first.`,
+      `Cuando...: "Automatización sin título" ya responde a la palabra clave por DM STYLE. Una palabra clave por DM solo puede iniciar una automatización, así que quítala de esa primero.`,
     ]);
     // A comment keyword can repeat (it's tied to its post), so another STYLE reel publishes fine.
     const c = await newAutomation(env);

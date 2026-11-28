@@ -22,7 +22,7 @@ export async function alert(env: Env, kind: string, title: string, body: string,
   await db.setSetting(env.DB, `alert_at:${kind}`, String(now));
   const res = await fetch(`https://ntfy.sh/${env.ALERT_TOPIC}`, {
     method: "POST",
-    headers: { Title: `FewChat: ${title}`, Tags: "warning", Click: `${ORIGIN}/admin/dashboard` },
+    headers: { Title: `Creator Lab DM: ${title}`, Tags: "warning", Click: `${ORIGIN}/admin/dashboard` },
     body: body.slice(0, 900),
   }).catch(() => null);
   return Boolean(res?.ok);
@@ -133,7 +133,7 @@ export async function checkHealth(env: Env, now: number): Promise<void> {
 
   const queue = await env.DB.prepare(`SELECT COUNT(*) n, MIN(created_at) oldest FROM comments WHERE status = 'queued'`).first<{ n: number; oldest: number | null }>();
   if (queue && (queue.n > 50 || (queue.oldest && now - queue.oldest > 30 * MIN))) {
-    await alert(env, "queue", `${queue.n} comment DMs waiting`, `Instagram's 750/hour private-reply cap or errors are holding them; the oldest has waited ${Math.round((now - (queue.oldest ?? now)) / MIN)} min. They keep retrying for 7 days.`, now);
+    await alert(env, "queue", `${queue.n} DMs por comentario esperando`, `El límite de 750 respuestas privadas por hora de Instagram o algún error los retiene; el más antiguo lleva ${Math.round((now - (queue.oldest ?? now)) / MIN)} min esperando. Se siguen reintentando durante 7 días.`, now);
   }
 
   const heard = Number((await db.getSetting(env.DB, "webhook_at")) ?? 0);

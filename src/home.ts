@@ -61,7 +61,7 @@ function delta(cur: number | null, prev: number | null | undefined, kind: "count
   if (kind === "count" && !prev) return cur ? `<small class="up">${icon("up", 12, 2.4)}Sube desde 0</small>` : `<small>Sin cambios</small>`;
   const d = kind === "pts" ? Math.round((cur - prev) * 10) / 10 : Math.round((100 * (cur - prev)) / prev);
   if (!d) return `<small>Sin cambios</small>`;
-  return `<small class="${d > 0 ? "up" : "down"}">${icon(d > 0 ? "up" : "down", 12, 2.4)}${d > 0 ? "+" : ""}${d}${kind === "pts" ? " pts" : " %"}</small>`;
+  return `<small class="${d > 0 ? "up" : "down"}">${icon(d > 0 ? "up" : "down", 12, 2.4)}${d > 0 ? "+" : ""}${d}${kind === "pts" ? " pts" : "%"}</small>`;
 }
 
 export async function homePage(env: Env, who: Role, range: Range, now: number, tzMin = 0): Promise<Response> {
