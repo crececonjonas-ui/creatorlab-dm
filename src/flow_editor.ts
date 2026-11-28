@@ -454,7 +454,7 @@ function renderTop() {
     B.name = name.value.trim() || B.name;
     api("rename", { name: B.name });
   });
-  var label = { live: "LIVE", off: "OFF", draft: "DRAFT" }[status];
+  var label = { live: "ACTIVA", off: "APAGADA", draft: "BORRADOR" }[status];
   var savedText = !CAN ? "Solo lectura" : saveState === "saving" ? "Guardando…" : saveState === "error" ? "No se pudo guardar, reintentando" : dirty && status !== "draft" ? "Cambios sin publicar" : "Guardado";
   var menuBox = h("div", { hidden: true });
   var menu = h("div", { class: "fe-menu" }, [h("button", { class: "ghost", title: "Más", onclick: function (e) { e.stopPropagation(); menuBox.hidden = !menuBox.hidden; } }, "⋯"), menuBox]);
