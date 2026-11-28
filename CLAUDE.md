@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**Creator Lab DM** is the Creator Lab community's Spanish edition of [FewChat](https://github.com/jasonc00person/fewchat). The people running it are Creator Lab members, Spanish speakers, most of whom have never used a terminal. **Always talk to the user in Spanish.** The installer (`scripts/setup.mjs`), `MY-SETUP.md`, the README, `docs/` and the console are in Spanish; keep any text you add or change in Spanish too (code comments may stay in English). Internal names (`fewchat.config.json`, table `_fewchat_migrations`, `src/*` identifiers) keep the upstream names on purpose, so upstream fixes still merge. The default Worker / database / queue name is `creatorlab-dm` (below it says `fewchat`: same thing).
+
 FewChat is self-hosted Instagram DM automation for your own account: comment-to-DM, story and keyword automations on a visual flow builder, a live Inbox, Contacts, and a Home page of DM metrics, in a console (Home, Contacts, Automation, AI, Inbox, Settings) that anyone who has used Manychat will find familiar. An AI setter that answers DMs in your voice with Claude is included as a beta, off by default. It runs on your own Cloudflare account through the official Instagram API.
 
 **First time here?** The user says "set this up" → follow [`SETUP.md`](SETUP.md). `npm run setup` (`scripts/setup.mjs`) does the work and continues where it stopped; `npm run check` says what works and what doesn't; `npm run update` brings a newer version live.

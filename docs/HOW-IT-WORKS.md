@@ -1,80 +1,80 @@
-# How FewChat works, in plain words
+# Cómo funciona Creator Lab DM, en palabras sencillas
 
-You don't need any of this to use FewChat. It's here for when you're curious, or when something breaks and you want to know which piece to look at.
+No necesitas nada de esto para usar la app. Está aquí por si tienes curiosidad, o por si algo falla y quieres saber qué pieza mirar.
 
-## The five pieces
+## Las cinco piezas
 
-| Piece | What it is | Where it lives |
+| Pieza | Qué es | Dónde está |
 | --- | --- | --- |
-| **Instagram** | Where your followers comment and message you | Instagram |
-| **Your Meta app** | Your permission slip. Instagram only lets a registered app read and send DMs for an account, so setup has you register one. It's free and only you use it. | developers.facebook.com |
-| **Your FewChat** | A small program that is always on. It receives what happens on your Instagram and sends your replies. | Your Cloudflare account |
-| **Your database** | Every conversation, contact, automation and number | Your Cloudflare account |
-| **The console** | The website where you build automations, read your inbox and see your numbers. It's part of your FewChat, at your own address. | Your browser |
+| **Instagram** | Donde tus seguidores comentan y te escriben | Instagram |
+| **Tu app de Meta** | Tu permiso. Instagram solo deja que una app registrada lea y envíe DMs de una cuenta, así que la instalación te hace registrar una. Es gratis y solo la usas tú. | developers.facebook.com |
+| **Tu Creator Lab DM** | Un pequeño programa siempre encendido. Recibe lo que pasa en tu Instagram y envía tus respuestas. | Tu cuenta de Cloudflare |
+| **Tu base de datos** | Cada conversación, contacto, automatización y número | Tu cuenta de Cloudflare |
+| **La consola** | La web donde creas automatizaciones, lees tu bandeja y ves tus números. Es parte de tu app, en tu propia dirección. | Tu navegador |
 
-Nothing runs on your computer once setup is done. You can close the laptop: your automations keep answering.
+Cuando termina la instalación no se ejecuta nada en tu ordenador. Puedes cerrar el portátil: tus automatizaciones siguen respondiendo.
 
-## What happens when someone comments
+## Qué pasa cuando alguien comenta
 
-Say your automation is "when someone comments `GUIDE` on this reel, DM them the guide".
+Imagina que tu automatización es «cuando alguien comente `GUIA` en este reel, mándale la guía por DM».
 
-1. **They comment "guide".** Instagram notices your Meta app is listening and sends your FewChat a short notification within a second. (That notification is called a *webhook*.)
-2. **FewChat checks it's really Instagram.** Every notification is signed with your app's secret. Anything unsigned is thrown away.
-3. **FewChat looks for a matching automation.** The keyword has to appear as a whole word. Capital letters don't matter: `guide`, `Guide` and `GUIDE!!` all match; `guides` does not.
-4. **It sends your DM** through Instagram's official API, and your public reply under the comment if you wrote one.
-5. **They tap your button.** Instagram tells FewChat, and the next message in your flow goes out.
-6. **Everything is saved.** The conversation shows up in your Inbox and the numbers on Home and on the automation go up.
+1. **Comenta «guia».** Instagram ve que tu app de Meta está escuchando y en menos de un segundo envía un aviso a tu app. (Ese aviso se llama *webhook*.)
+2. **La app comprueba que es Instagram de verdad.** Cada aviso va firmado con el secreto de tu app. Lo que no va firmado se descarta.
+3. **Busca una automatización que encaje.** La palabra clave tiene que aparecer como palabra completa. Las mayúsculas dan igual: `guia`, `Guia` y `GUIA!!` encajan; `guias` no.
+4. **Envía tu DM** con la API oficial de Instagram, y tu respuesta pública bajo el comentario si escribiste una.
+5. **La persona toca tu botón.** Instagram avisa a la app y sale el siguiente mensaje de tu flujo.
+6. **Todo se guarda.** La conversación aparece en tu Bandeja de entrada y suben los números en Inicio y en la automatización.
 
-Each person gets an automation once. If they comment the same keyword again, nothing is sent twice.
+Cada persona recibe una automatización una sola vez. Si vuelve a comentar la misma palabra, no se envía dos veces.
 
-**When a post goes viral.** Instagram only lets an account start so many new conversations an hour (roughly 300). Past that, it refuses the DM to anyone who has never messaged you. FewChat doesn't give up on them: it replies under their comment telling them to DM you the keyword (a conversation *they* start isn't limited), sends the automation the moment they do, and quietly retries the rest once Instagram eases off. People who did get the DM get your normal public reply.
+**Cuando un post se hace viral.** Instagram solo deja que una cuenta empiece cierto número de conversaciones nuevas por hora (unas 300). A partir de ahí rechaza el DM a quien nunca te ha escrito. La app no se rinde: responde bajo su comentario pidiéndole que te escriba la palabra clave por DM (una conversación que empieza *la otra persona* no tiene límite), le envía la automatización en cuanto lo hace y reintenta el resto cuando Instagram afloja.
 
-## What happens when someone DMs you
+## Qué pasa cuando alguien te escribe por DM
 
-The same thing, without the comment. The message arrives in your Inbox right away. If you have an automation for a keyword in DMs, a story reply or a first-ever message, it runs. Otherwise the message waits for you to answer from the Inbox or from the Instagram app.
+Lo mismo, sin el comentario. El mensaje llega al momento a tu Bandeja de entrada. Si tienes una automatización para una palabra clave por DM, una respuesta a historia o un primer mensaje, se ejecuta. Si no, el mensaje espera a que respondas desde la Bandeja o desde la app de Instagram.
 
-## The 24-hour rule
+## La regla de las 24 horas
 
-Instagram's most important rule for any DM tool: **an automated message can only be sent within 24 hours of that person's last message, comment or button tap.** After that the door closes until they write again. FewChat never sends outside it, and each conversation in the Inbox shows how long is left.
+La regla más importante de Instagram para cualquier herramienta de DMs: **un mensaje automático solo se puede enviar en las 24 horas siguientes al último mensaje, comentario o toque de botón de esa persona.** Después, la puerta se cierra hasta que vuelva a escribir. La app nunca envía fuera de esa ventana, y cada conversación de la Bandeja muestra cuánto tiempo queda.
 
-You, by hand, can always reply from the Instagram app. The rule is only for automation.
+Tú, a mano, siempre puedes responder desde la app de Instagram. La regla es solo para la automatización.
 
-## Your passwords and keys
+## Tus contraseñas y claves
 
-Setup makes them on your computer and puts them in two places:
+La instalación las crea en tu ordenador y las guarda en dos sitios:
 
-- **`.env`** in this folder: your own copy.
-- **Your Worker's secrets** on Cloudflare: stored encrypted. They can be used by your FewChat but never read back out, not even by you.
+- **`.env`** en esta carpeta: tu copia.
+- **Los secretos de tu Worker** en Cloudflare: guardados cifrados. Tu app puede usarlos, pero nadie puede volver a leerlos, ni siquiera tú.
 
-`MY-SETUP.md` also has your console password, so you can find it. All of these files are ignored by git, which means they're never uploaded if you share your code.
+`MY-SETUP.md` también tiene la contraseña de tu consola, para que la encuentres. Git ignora todos estos archivos, así que nunca se suben si compartes tu código.
 
-## How updates work
+## Cómo funcionan las actualizaciones
 
-`npm run update` downloads the newest FewChat, applies any database changes it brings (each change is applied once and ticked off), and puts the new version live. Your settings live in `fewchat.config.json` and `.env`, which updates never touch.
+`npm run update` descarga la versión más nueva, aplica los cambios de base de datos que traiga (cada cambio se aplica una vez y se anota) y la publica. Tus ajustes están en `fewchat.config.json` y `.env`, que las actualizaciones nunca tocan.
 
-## What it costs to run
+## Cuánto cuesta tenerlo funcionando
 
-- **Cloudflare's Workers Paid plan, $5 a month.** FewChat needs it for real use. Setting up and trying FewChat on the free plan costs nothing, but the free plan stops every run after 10 milliseconds of processing, and FewChat's every-minute job (delays longer than 15 seconds, follow-ups, retries, broadcasts, phone alerts, picking up missed messages) needs more than that once you're really using it. The free plan also caps the database at 5 million rows read and 100,000 written a day, which a real inbox goes through. Workers Paid doesn't charge per contact: it includes 10 million requests and 25 billion database rows read a month, and past that it bills by usage, not by contacts. Upgrade at dash.cloudflare.com → Workers & Pages → Plans.
-- **The AI replies**, if you turn them on, are billed by Anthropic for what they write: roughly a few cents per conversation.
-- **Instagram and Meta** charge nothing.
+- **El plan Workers Paid de Cloudflare, 5 $ al mes.** Hace falta para el uso real. Instalar y probar en el plan gratis no cuesta nada, pero el plan gratis corta cada ejecución a los 10 milisegundos de procesamiento, y la tarea de cada minuto (esperas de más de 15 segundos, seguimientos, reintentos, envíos masivos, alertas al móvil, recuperar mensajes perdidos) necesita más en cuanto lo usas de verdad. Cámbialo en dash.cloudflare.com → Workers & Pages → Plans.
+- **Las respuestas con IA**, si las activas, las cobra Anthropic según lo que escriben: unos céntimos por conversación.
+- **Instagram y Meta** no cobran nada.
 
-## Glossary
+## Glosario
 
-- **API**: the official door a program uses to talk to a service. FewChat only uses Instagram's official one.
-- **Automation**: one "when this happens, send that" that you built in the console. Also called a flow.
-- **Cloudflare**: the company whose computers run your FewChat.
-- **Console**: FewChat's website, at your own address ending in `/admin`.
-- **D1**: Cloudflare's name for the database.
-- **Deploy**: put a version of FewChat live. Setup and update do it for you.
-- **Keyword**: the word that starts an automation.
-- **Meta app**: your registration with Meta that lets FewChat act for your Instagram account.
-- **Node.js**: the free program that runs FewChat's setup on your computer.
-- **Private reply**: Instagram's name for the DM a tool may send to someone who just commented. One per comment.
-- **Queue**: a waiting line for outgoing messages, so they go out in order and under Instagram's hourly limit.
-- **Secret**: a password or key stored encrypted in your Worker.
-- **Terminal**: the app where you type commands (Terminal on a Mac, PowerShell on Windows).
-- **Token**: Instagram's 60-day pass that lets FewChat act for your account. FewChat renews it by itself.
-- **Trigger**: what starts an automation: a comment, a story reply, a DM keyword.
-- **Webhook**: the notification Instagram sends your FewChat the moment something happens.
-- **Worker**: Cloudflare's name for a small always-on program. Your FewChat is one.
-- **wrangler**: Cloudflare's command-line tool. Setup drives it for you.
+- **API**: la puerta oficial que usa un programa para hablar con un servicio. La app solo usa la oficial de Instagram.
+- **Automatización**: un «cuando pase esto, envía aquello» que creas en la consola. También se llama flujo.
+- **Cloudflare**: la empresa cuyos ordenadores hacen funcionar tu app.
+- **Consola**: la web de tu app, en tu propia dirección terminada en `/admin`.
+- **D1**: el nombre que Cloudflare da a la base de datos.
+- **Deploy (publicar)**: poner una versión de la app en marcha. La instalación y la actualización lo hacen por ti.
+- **Palabra clave**: la palabra que activa una automatización.
+- **App de Meta**: tu registro en Meta que deja a la app actuar en tu cuenta de Instagram.
+- **Node.js**: el programa gratuito que ejecuta la instalación en tu ordenador.
+- **Respuesta privada**: el nombre que Instagram da al DM que una herramienta puede enviar a quien acaba de comentar. Una por comentario.
+- **Cola**: una fila de espera para los mensajes salientes, para que salgan en orden y por debajo del límite por hora de Instagram.
+- **Secreto**: una contraseña o clave guardada cifrada en tu Worker.
+- **Terminal**: la app donde escribes comandos (Terminal en Mac, PowerShell en Windows).
+- **Token**: el pase de Instagram que deja a la app actuar en tu cuenta. La app lo renueva sola.
+- **Disparador (trigger)**: lo que inicia una automatización: un comentario, una respuesta a historia, una palabra clave por DM.
+- **Webhook**: el aviso que Instagram envía a tu app en cuanto pasa algo.
+- **Worker**: el nombre que Cloudflare da a un pequeño programa siempre encendido. Tu app es uno.
+- **wrangler**: la herramienta de terminal de Cloudflare. La instalación la maneja por ti.

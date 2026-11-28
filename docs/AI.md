@@ -1,62 +1,64 @@
-# AI replies (beta)
+# Respuestas con IA (beta)
 
-FewChat can answer DMs for you with Claude, in your own voice, from a script and facts you write. It is optional and still a work in progress. Everything else in FewChat works without it, and it stays off until you finish the steps below.
+La app puede responder DMs por ti con Claude, con tu propia voz, a partir de un guion y unos datos que escribes tú. Es opcional y todavía está en desarrollo. Todo lo demás funciona sin ella, y sigue apagada hasta que completes los pasos de abajo.
 
-**What it's built for:** selling one thing in the DMs, such as a paid community or a course. It gets to know the person, asks a few questions, and sends your link when they're a fit. It doesn't book calls and it never offers discounts.
+**Para qué está pensada:** vender una cosa por DM, como una comunidad de pago o un curso. Conoce a la persona, hace unas preguntas y envía tu enlace cuando encaja. No agenda llamadas y nunca ofrece descuentos.
 
-**What it costs:** Anthropic bills you for what the AI writes, roughly a few cents per conversation. The AI page in your console shows the running total.
+**Cuánto cuesta:** Anthropic te cobra por lo que escribe la IA, unos céntimos por conversación. La página IA de tu consola muestra el total acumulado.
 
-## Turn it on
+## Actívala
 
-### 1. Get an Anthropic API key
+### 1. Consigue una clave de API de Anthropic
 
-Create an account at console.anthropic.com, add a payment method, and create a key under **API keys**. Open `.env` in this folder and paste it after `ANTHROPIC_API_KEY=`. Don't paste it anywhere else.
+Crea una cuenta en console.anthropic.com, añade un método de pago y crea una clave en **API keys**. Abre `.env` en esta carpeta y pégala después de `ANTHROPIC_API_KEY=`. No la pegues en ningún otro sitio.
 
-### 2. Write the script
+### 2. Escribe el guion
 
-Two files hold everything the AI knows. Both start as templates with blanks that look like `<<FILL: what goes here>>`.
+Dos archivos contienen todo lo que sabe la IA. Los dos empiezan como plantillas con huecos como `<<FILL: qué va aquí>>`.
 
-- **`src/prompt.ts`**: who you are, what you sell, who buys it, and how you talk.
-- **`src/knowledge.ts`**: the facts people ask about before buying. Price, what's inside, what they need, and the honest "no" answers.
+- **`src/prompt.ts`**: quién eres, qué vendes, quién lo compra y cómo hablas.
+- **`src/knowledge.ts`**: los datos que la gente pregunta antes de comprar. Precio, qué incluye, qué necesitan y los «no» honestos.
 
-Fill in every blank. The AI can't be switched on while one is left.
+Rellena todos los huecos. La IA no se puede activar mientras quede uno.
 
-**The easy way:** open Claude Code in this folder and say **"help me write the AI script"**. It asks you about your offer one question at a time and fills in both files.
+**La forma fácil:** abre Claude Code en esta carpeta y di **«ayúdame a escribir el guion de la IA»**. Te pregunta por tu oferta, una pregunta cada vez, y rellena los dos archivos.
 
-**The part that matters most is your voice.** Don't describe how you talk. Paste 10 to 20 messages you really typed to people in your DMs, and let the script be built from those: your length, your lowercase, your emoji habits, the words you use.
+**Lo más importante es tu voz.** No describas cómo hablas. Pega de 10 a 20 mensajes que hayas escrito de verdad a gente por DM y deja que el guion se construya a partir de ellos: tu longitud, tus minúsculas, tus emojis, tus palabras.
 
-### 3. Put it live
+### 3. Publícalo
 
 ```bash
 npm run setup
 ```
 
-It stores your key and puts the new script live. `npm run check` then says "AI replies (beta) are ready to switch on".
+Guarda tu clave y publica el guion nuevo. Después `npm run check` dice que las respuestas con IA están listas para activarse.
 
-### 4. Try it on one conversation first
+### 4. Pruébala primero en una conversación
 
-Leave the main switch off. From another Instagram account, DM yourself. Open that conversation in the Inbox and click **AI off · turn on here**. Send another message from the other account and watch the reply.
+Deja el interruptor general apagado. Desde otra cuenta de Instagram, escríbete un DM. Abre esa conversación en la Bandeja de entrada y haz clic en el interruptor de IA de esa conversación para activarla solo ahí. Envía otro mensaje desde la otra cuenta y mira la respuesta.
 
-Read ten or so replies before you trust it. Anything that doesn't sound like you: fix `src/prompt.ts`. Any fact it got wrong or didn't know: add it to `src/knowledge.ts`. Then `npm run setup` again.
+Lee unas diez respuestas antes de fiarte. Lo que no suene a ti: corrígelo en `src/prompt.ts`. Cualquier dato que haya dicho mal o no supiera: añádelo a `src/knowledge.ts`. Luego `npm run setup` otra vez.
 
-### 5. Switch it on for everyone
+### 5. Actívala para todos
 
-Open **AI** in the console and turn **AI replies** on. From then on it answers every DM within seconds, inside Instagram's 24-hour window.
+Abre **IA** en la consola y activa las respuestas con IA. A partir de ahí responde cada DM en segundos, dentro de la ventana de 24 horas de Instagram.
 
-## Good to know
+## Bueno saberlo
 
-- **Replying by hand pauses the AI** in that conversation, so you never talk over each other. It picks up again after a few hours (you set how many on the AI page).
-- **Friends & family** on the AI page: people the AI must never answer.
-- **When it doesn't know, it hands the conversation to you** and says it's checking. Those show under Handoffs on the AI page. When you answer one by hand, it learns the answer for next time.
-- **It reads voice notes and photos** people send, not just text.
-- **Telling people it's an AI:** some places require it (California's bot law covers sales bots). Set `DISCLOSE` to `true` in `src/autonomy.ts` and the first AI reply in each conversation says so.
-- **Turning it off:** the same switch. Automations keep running and you reply from the Inbox.
+- **Responder a mano pausa la IA** en esa conversación, para que nunca habléis a la vez. Se reactiva tras unas horas (tú eliges cuántas en la página IA).
+- **Amigos y familia**, en la página IA: personas a las que la IA nunca debe responder.
+- **Cuando no sabe algo, te pasa la conversación** y dice que lo está consultando. Aparecen en la página IA. Cuando respondes una a mano, aprende la respuesta para la próxima vez.
+- **Entiende notas de voz y fotos**, no solo texto.
+- **Avisar de que es una IA:** en algunos sitios es obligatorio. Pon `DISCLOSE` a `true` en `src/autonomy.ts` y la primera respuesta de la IA en cada conversación lo dirá.
+- **Apagarla:** el mismo interruptor. Las automatizaciones siguen funcionando y tú respondes desde la Bandeja.
 
-## If you sell a Skool community
+**Nota:** el guion de ejemplo (`templates/prompt.ts`) está en inglés porque es la estructura interna que lee la IA. Cuando lo rellenes con tus mensajes reales en español, la IA responderá en español.
 
-Two extras switch on when you add `SKOOL_AUTH_TOKEN` to `.env` (your Skool `auth_token` cookie: skool.com → your browser's developer tools → Application → Cookies) and run `npm run setup`:
+## Si vendes una comunidad de Skool
 
-- **Members are never pitched.** The AI knows who already joined and who left.
-- **Joins are confirmed.** When someone from your DMs joins, the console marks it.
+Se activan dos extras cuando añades `SKOOL_AUTH_TOKEN` a `.env` (tu cookie `auth_token` de Skool: skool.com → herramientas de desarrollador del navegador → Application → Cookies) y ejecutas `npm run setup`:
 
-Also turn on **link tracking** in Settings, so clicks on your link are counted per person.
+- **Nunca le vende a quien ya es miembro.** La IA sabe quién se unió y quién se fue.
+- **Se confirman las altas.** Cuando alguien de tus DMs se une, la consola lo marca.
+
+Activa también el **seguimiento de enlaces** en Ajustes, para contar los clics en tu enlace por persona.

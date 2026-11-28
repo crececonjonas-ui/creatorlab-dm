@@ -1,8 +1,8 @@
-# SETUP.md: from this folder to a live FewChat
+# SETUP.md: from this folder to a live Creator Lab DM
 
-**If you're a person:** you don't need this page. Run `npm run setup` and follow it. The README has the short version.
+**Si eres una persona:** no necesitas esta página. Ejecuta `npm run setup` y síguelo. El README tiene la versión corta.
 
-**If you're Claude (or another coding agent):** the user said "set this up". This page is your runbook. Assume they have never used a terminal: explain each step in a sentence of plain words before you do it, do everything you can yourself, and only hand them what needs their hands (signing in, codes and terms Meta asks them for, pasting a secret into `.env`, approving access to their account). With a browser tool you do Meta's dashboard clicks too (section 3). One thing at a time. Tick steps off in chat as they land.
+**If you're Claude (or another coding agent):** the user said "set this up" (or "instálalo", "configúralo"). **Speak Spanish with the user at every step** (they are members of the Creator Lab community; the installer and MY-SETUP.md are in Spanish too). This page is your runbook. Assume they have never used a terminal: explain each step in a sentence of plain words before you do it, do everything you can yourself, and only hand them what needs their hands (signing in, codes and terms Meta asks them for, pasting a secret into `.env`, approving access to their account). With a browser tool you do Meta's dashboard clicks too (section 3). One thing at a time. Tick steps off in chat as they land.
 
 ## Rules
 
@@ -38,13 +38,13 @@ npm run setup -- --handle=<username> --business="<name>" --email=<email>
 
 Add `--website=<site>` and `--link=<https link>` if they gave them.
 
-A browser tab opens for Cloudflare: tell them to sign in (or create a free account) and click **Allow**. Then setup creates the database and queue, builds the tables, makes their passwords, puts FewChat live, and writes `MY-SETUP.md`. It pauses at "Waiting on the Meta app".
+A browser tab opens for Cloudflare: tell them to sign in (or create a free account) and click **Allow**. Then setup creates the database and queue, builds the tables, makes their passwords, puts FewChat live, and writes `MY-SETUP.md`. It pauses at "Esperando la app de Meta".
 
 If it pauses earlier:
 
 - **More than one Cloudflare account**: it lists them. Ask which, run again with `--account=<id>`.
 - **No workers.dev address yet** (brand-new Cloudflare accounts): they pick a subdomain once at dash.cloudflare.com → Workers & Pages. Then run setup again.
-- **A Worker with this name already exists**: ask whether it's an old FewChat of theirs. If not, run again with `--name=fewchat-2`.
+- **A Worker with this name already exists**: ask whether it's an old FewChat of theirs. If not, run again with `--name=creatorlab-dm-2`.
 - **Anything about their plan**: Workers Paid, $5 a month, at dash.cloudflare.com → Workers & Pages → Plans.
 
 ## 3. The Meta app (you click when you can, they sign in)
@@ -101,7 +101,7 @@ Then:
 npm run setup -- --app-id=<App ID> --config-id=<Configuration ID>
 ```
 
-It stores the secret, puts the final version live and pauses at "Connect your Instagram account".
+It stores the secret, puts the final version live and pauses at "Conecta tu cuenta de Instagram".
 
 ## 4. Connect Instagram
 
@@ -125,7 +125,7 @@ Every line should have a ✓ except "Nothing has ever arrived from Instagram", w
 From a **second** Instagram account (a friend's or a spare; a message to yourself doesn't count):
 
 1. **A DM.** Send the account a DM. It should be in the console's Inbox within seconds, and `npm run check` now shows Instagram's last delivery. Nothing arriving means the app isn't published (step 8; older apps 9) or the webhook isn't set (`npm run check` says; `npm run setup` sets it again) in almost every case. Arriving only after a minute or so (the sync, not the webhook) on a Unified login app means the linked Facebook Page wasn't shared at login: log in again at `<url>/auth/start` and pick it.
-2. **A comment automation.** In the console: Automation → New Automation → the template **Comment keyword → DM link** → pick a post, a test keyword and their link → **Publish**. Comment the keyword from the second account: the DM arrives within seconds.
+2. **A comment automation.** In the console: Automation → New Automation → the template **Comment keyword → DM link** → pick a post, a test keyword and their link (the console is in Spanish: Automatizaciones → Nueva automatización → **Palabra clave en comentario → DM con enlace** → Publicar) → **Publish**. Comment the keyword from the second account: the DM arrives within seconds.
 
 Done = both worked. Show them where things are: the console address, `MY-SETUP.md`, `npm run check`, `npm run update`.
 
@@ -134,6 +134,6 @@ Then the plan: if their Cloudflare account is still on the free plan, tell them 
 ## 6. Offer the extras, one question each
 
 - **Phone alerts** (recommended): install the free ntfy app, subscribe to a long random topic, put it in `.env` as `ALERT_TOPIC=`, run `npm run setup`.
-- **AI replies (beta)**: docs/AI.md. When they say "help me write the AI script": interview them one short question at a time (what they sell, the price, what's inside, real member results, who buys), and ask them to paste 10 to 20 messages they really typed to people in their DMs. Build the voice from those messages, not from adjectives. Fill every `<<FILL: ...>>` in `src/prompt.ts` and `src/knowledge.ts`, keep the framework, objections and actions as written, then `npm run setup`. They add `ANTHROPIC_API_KEY=` to `.env` themselves.
+- **AI replies (beta)**: docs/AI.md. When they say "help me write the AI script" ("ayúdame a escribir el guion de la IA"): interview them one short question at a time (what they sell, the price, what's inside, real member results, who buys), and ask them to paste 10 to 20 messages they really typed to people in their DMs. Build the voice from those messages, not from adjectives. Fill every `<<FILL: ...>>` in `src/prompt.ts` and `src/knowledge.ts`, keep the framework, objections and actions as written, then `npm run setup`. They add `ANTHROPIC_API_KEY=` to `.env` themselves.
 - **Also running Manychat on this account?** Read CLAUDE.md, "Manychat", before moving any keyword over.
 - **Past conversations**: `scripts/backfill.mjs` imports DM history (CLAUDE.md, Lab Notes). 90 days is plenty.

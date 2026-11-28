@@ -1,126 +1,125 @@
-# Troubleshooting
+# Solución de problemas
 
-**Start here, every time:**
+**Empieza siempre por aquí:**
 
 ```bash
 npm run check
 ```
 
-It looks at your live FewChat and lists what works and what doesn't, with the fix next to each problem. Most of this page is the longer version of what it tells you.
+Revisa tu instalación en directo y te dice qué funciona y qué no, con la solución al lado de cada problema. Casi toda esta página es la versión larga de lo que te dice.
 
-Running `npm run setup` again is always safe. It never deletes anything and continues from wherever it stopped.
+Volver a ejecutar `npm run setup` siempre es seguro. Nunca borra nada y sigue desde donde se quedó.
 
-## During setup
+## Durante la instalación
 
-| What you see | What to do |
+| Lo que ves | Qué hacer |
 | --- | --- |
-| `npm: command not found` or `node: command not found` | Node.js isn't installed. Get it from nodejs.org (the "LTS" button), close and reopen your terminal, try again. |
-| "FewChat needs Node 22 or newer" | Install the current version from nodejs.org over the old one. |
-| The browser tab for Cloudflare never opened | Run `npm run setup` again. If it still doesn't open, copy the link the terminal prints into your browser. |
-| "Cloudflare wants your email address verified" | Click the link in the email Cloudflare sent when you signed up, then run setup again. |
-| "doesn't have a workers.dev address yet" | Every Cloudflare account picks one name, once. Open dash.cloudflare.com → Workers & Pages, choose a subdomain, then run setup again. |
-| "already has a Worker called fewchat" | Something with that name is already on your Cloudflare account. Setup stops instead of replacing it and prints the two ways forward. |
-| Something about your plan, or queues | Open dash.cloudflare.com → Workers & Pages → Plans and switch to Workers Paid ($5 a month), then run setup again. |
-| Anything else | The full details are in `.wrangler/setup.log`. It can contain your Cloudflare account id and email, so read it before sharing it. |
+| `npm: command not found` o `node: command not found` | Node.js no está instalado. Descárgalo de nodejs.org (el botón «LTS»), cierra y vuelve a abrir la terminal y repite. |
+| «necesita Node 22 o más nuevo» | Instala la versión actual desde nodejs.org encima de la antigua. |
+| No se abrió la pestaña de Cloudflare | Vuelve a ejecutar `npm run setup`. Si sigue sin abrirse, copia en el navegador el enlace que muestra la terminal. |
+| «Cloudflare quiere que primero verifiques tu email» | Haz clic en el enlace del correo que te envió Cloudflare al registrarte y vuelve a ejecutar la instalación. |
+| «aún no tiene una dirección workers.dev» | Cada cuenta de Cloudflare elige un nombre, una sola vez. Abre dash.cloudflare.com → Workers & Pages, elige un subdominio y vuelve a ejecutar la instalación. |
+| «ya tiene un Worker llamado creatorlab-dm» | Ya hay algo con ese nombre en tu cuenta de Cloudflare. La instalación se detiene en vez de reemplazarlo y te muestra las dos opciones. |
+| Algo sobre tu plan o sobre colas (queues) | Abre dash.cloudflare.com → Workers & Pages → Plans, cambia a Workers Paid (5 $ al mes) y vuelve a ejecutar la instalación. |
+| Cualquier otra cosa | Los detalles completos están en `.wrangler/setup.log`. Puede contener el id y el email de tu cuenta de Cloudflare: léelo antes de compartirlo. |
 
-## The Meta app
+## La app de Meta
 
-These are the steps in `MY-SETUP.md`. The step number is where to look.
+Son los pasos de `MY-SETUP.md`. El número de paso es donde mirar.
 
-| Problem | Usual cause |
+| Problema | Causa habitual |
 | --- | --- |
-| Meta says the callback URL or verify token couldn't be validated | On a new (Unified login) app, setup sets the webhook itself: run `npm run setup` again. On an older Instagram-login app it's step 5: a stray space or the wrong value pasted, so copy both again. Run `npm run check`: if "Answers Instagram's webhook check" has a ✓, your side is fine. |
-| An error about the redirect URI when you log in | Step 5 (older apps: step 6): the redirect URL has to match exactly, ending in `/auth/callback`. |
-| An error about your developer role, or not being a tester | Older Instagram-login apps, step 8: add your Instagram account as an Instagram tester, **and** accept the invite inside Instagram. Both halves are needed. |
-| The **Business login settings** button does nothing | Open (unfold) that section of the page first, then click it. |
-| Meta says "API setup with Instagram login is not available for newer apps" | That's normal for any app made since late October 2026. FewChat's default steps are for that kind (Unified login). Only an older app that still offers Instagram login needs `npm run setup -- --login=instagram`. |
-| "Meta didn't share an Instagram account with FewChat" after logging in | The login configuration is missing `business_management` (steps 6 and 7), or you didn't tick your account when Meta asked. Add it, then log in again. |
-| Your Instagram account isn't in Meta's list at login | It isn't in your business portfolio yet: business.facebook.com/settings → Instagram accounts → Add (step 3). |
-| Meta won't let you Publish (or switch to Live) | It lists what's missing, usually the privacy policy URL, the app icon or the category from App settings → Basic. |
-| Meta talks about App Review | You can skip it. For an Instagram account you own, standard access is enough. |
+| Meta dice que no pudo validar la callback URL o el verify token | En una app nueva (Unified login), la instalación configura el webhook sola: vuelve a ejecutar `npm run setup`. En una app antigua con Instagram login es el paso 5: un espacio de más o un valor equivocado; cópialos otra vez. Si `npm run check` marca ✓ en «Responde a la comprobación del webhook», tu parte está bien. |
+| Un error sobre la redirect URI al iniciar sesión | Paso 5 (apps antiguas: paso 6): la redirect URL tiene que coincidir exactamente y terminar en `/auth/callback`. |
+| Un error sobre tu rol de desarrollador o sobre no ser tester | Apps antiguas con Instagram login, paso 8: añade tu cuenta de Instagram como Instagram tester **y** acepta la invitación dentro de Instagram. Hacen falta las dos cosas. |
+| El botón **Business login settings** no hace nada | Despliega primero esa sección de la página y luego haz clic. |
+| Meta dice «API setup with Instagram login is not available for newer apps» | Es normal en cualquier app creada desde finales de octubre de 2026. Los pasos por defecto son para ese tipo (Unified login). Solo una app antigua que aún ofrece Instagram login necesita `npm run setup -- --login=instagram`. |
+| «Meta no compartió ninguna cuenta de Instagram» al iniciar sesión | A la configuración de login le falta `business_management` (pasos 6 y 7), o no marcaste tu cuenta cuando Meta preguntó. Añádelo y vuelve a iniciar sesión. |
+| Tu cuenta de Instagram no aparece en la lista de Meta al iniciar sesión | Aún no está en tu portfolio empresarial: business.facebook.com/settings → Instagram accounts → Add (paso 3). |
+| Meta no te deja publicar (o pasar a Live) | Te dice qué falta, normalmente la URL de la política de privacidad, el icono o la categoría en App settings → Basic. |
+| Meta habla de App Review | Puedes saltártelo. Para una cuenta de Instagram tuya basta con el acceso estándar. |
 
-## Messages aren't arriving
+## No llegan los mensajes
 
-`npm run check` says "Nothing has ever arrived from Instagram", or your Inbox stays empty.
+`npm run check` dice «Nunca ha llegado nada de Instagram», o tu Bandeja sigue vacía.
 
-1. **Is the Meta app published (Live)?** Step 8 (older apps: step 9). Until then, Instagram only delivers messages from accounts that have a role on your app.
-2. **Is the webhook set?** `npm run check` says ("The Meta app's webhook points here"); on a new app `npm run setup` sets it again. Older apps: step 5, where the fields are separate switches under the callback URL.
-3. **Comments arrive but DMs only show up a minute late (or not at all)?** On a Unified login app this is Meta's own limitation when your Instagram account is linked to a Facebook Page and the Page wasn't shared at login. Open `<your address>/auth/start` and, when Meta asks, pick that Page as well as your Instagram account (steps 6 and 7 add the Page option if your configuration doesn't have it yet). Business settings → Instagram accounts → your account → Connected assets shows which Page it is.
-4. **Is Instagram connected?** Logging in with Instagram the first time is what tells Instagram to send this account's messages to your FewChat. If in doubt, open `<your address>/auth/start` and approve again. It's harmless.
-4. **Test from a different account.** A message you send to yourself doesn't count.
+1. **¿Está publicada la app de Meta (Live)?** Paso 8 (apps antiguas: paso 9). Hasta entonces, Instagram solo entrega mensajes de cuentas que tienen un rol en tu app.
+2. **¿Está configurado el webhook?** `npm run check` te lo dice; en una app nueva, `npm run setup` lo vuelve a configurar. Apps antiguas: paso 5.
+3. **¿Llegan los comentarios pero los DMs tardan un minuto (o no llegan)?** En una app con Unified login es una limitación de Meta cuando tu Instagram está vinculado a una página de Facebook y esa página no se compartió al iniciar sesión. Abre `<tu dirección>/auth/start` y, cuando Meta pregunte, elige esa página además de tu cuenta de Instagram.
+4. **¿Está conectado Instagram?** Iniciar sesión con Instagram la primera vez es lo que le dice a Instagram que envíe los mensajes de esta cuenta a tu app. Si dudas, abre `<tu dirección>/auth/start` y vuelve a aprobar. No hace daño.
+5. **Prueba desde otra cuenta.** Un mensaje que te envías a ti mismo no cuenta.
 
-## An automation isn't firing
+## Una automatización no se activa
 
-- **Is it LIVE?** A draft does nothing until you click Publish. OFF means it was switched off.
-- **Is the keyword a whole word in the comment?** `GUIDE` matches "guide please" but not "guides". Add the plural as a second keyword, separated by a comma.
-- **Is it on the right post?** An automation for one post ignores comments on every other post.
-- **Did this person already get it?** Each person gets an automation once. To test over and over, use the editor's **Test** button: it gives a 3-digit code to DM from another account.
-- **Did the same keyword match another automation?** One for a specific post wins over one for every post.
-- **Does Home show "Delivery problems"?** It lists the reason Instagram gave.
+- **¿Está ACTIVA?** Un borrador no hace nada hasta que pulsas Publicar. APAGADA significa que se desactivó.
+- **¿La palabra clave aparece como palabra completa?** `GUIA` encaja con «guia porfa» pero no con «guias». Añade el plural como segunda palabra clave, separada por una coma.
+- **¿Está en el post correcto?** Una automatización de un post ignora los comentarios de los demás.
+- **¿Esa persona ya la recibió?** Cada persona recibe una automatización una vez. Para probar muchas veces, usa el botón **Probar** del editor: te da un código de 3 cifras para enviar por DM desde otra cuenta.
+- **¿La misma palabra clave encajó con otra automatización?** La de un post concreto gana a la de todos los posts.
+- **¿Inicio muestra «Problemas de entrega»?** Ahí aparece el motivo que dio Instagram.
 
-## A DM wasn't delivered
+## Un DM no se entregó
 
-- **"The requested user cannot be found"**: that account was deleted or blocked you. Nothing to fix.
-- **Sent too late**: more than 24 hours since their last message. Instagram's rule, and FewChat doesn't try.
-- **"not the thread owner"**: another DM tool on the same Instagram account owns that conversation. Don't run the same keyword in two tools.
-- **Buttons don't show**: buttons and quick replies only appear in the Instagram phone app, not on desktop.
-- **Lots waiting to send**: Instagram allows about 750 comment DMs an hour. FewChat queues the rest and sends them as the hour rolls on.
-- **Comment DMs go out, but delays longer than 15 seconds, follow-ups, retries or broadcasts never do**: you're probably on Cloudflare's free plan, which cuts each background run off after 10 milliseconds of processing. Switch to Workers Paid ($5 a month): dash.cloudflare.com → Workers & Pages → Plans.
-- **"The thread owner has archived or deleted this conversation, or the thread does not exist"** on a post that's blowing up: Instagram limits how many new conversations an account can start in an hour, and on a viral post you hit it (roughly 300 an hour). Only people who have never messaged you are refused. FewChat retries them by itself once Instagram eases off, and replies under their comment telling them to DM you the keyword, which gets them the same automation straight away. Pause any broadcast while it's happening, and don't force retries. The full playbook is in `CLAUDE.md` under "When a post goes viral".
+- **«The requested user cannot be found»**: esa cuenta se borró o te bloqueó. No hay nada que arreglar.
+- **Demasiado tarde**: pasaron más de 24 horas desde su último mensaje. Es la regla de Instagram y la app no lo intenta.
+- **«not the thread owner»**: otra herramienta de DMs en la misma cuenta es dueña de esa conversación. No uses la misma palabra clave en dos herramientas.
+- **No se ven los botones**: los botones y respuestas rápidas solo aparecen en la app de Instagram del móvil, no en el ordenador.
+- **Muchos esperando para enviarse**: Instagram permite unos 750 DMs por comentario a la hora. La app pone el resto en cola y los envía a lo largo de la hora.
+- **Los DMs por comentario salen, pero las esperas de más de 15 segundos, seguimientos, reintentos o envíos masivos nunca**: seguramente estás en el plan gratis de Cloudflare. Cambia a Workers Paid (5 $ al mes): dash.cloudflare.com → Workers & Pages → Plans.
+- **«The thread owner has archived or deleted this conversation, or the thread does not exist»** en un post que está explotando: Instagram limita cuántas conversaciones nuevas puede empezar una cuenta por hora (unas 300). La app reintenta sola cuando Instagram afloja y responde bajo el comentario pidiendo que te escriban la palabra clave por DM. Pausa cualquier envío masivo mientras tanto y no fuerces reintentos.
 
-## The console
+## La consola
 
-- **Forgot the password?** It's in `MY-SETUP.md`, and in `.env` as `ADMIN_PASSWORD`. To change it: edit that line in `.env`, then run `npm run setup`.
-- **No "Log in with Instagram" button?** Phones only get the password form, because the Instagram app takes over its approval screen. Use the password, or a computer.
-- **A "busy" page that reloads itself**: something failed for a moment. If it stays, see "Everything stopped" below.
-- **"Log in with Instagram" refuses you**: it only lets in the Instagram account this FewChat was set up for. Wrong username in setup? Fix `instagram_handle` in `fewchat.config.json` and run `npm run setup`.
+- **¿Olvidaste la contraseña?** Está en `MY-SETUP.md` y en `.env` como `ADMIN_PASSWORD`. Para cambiarla: edita esa línea de `.env` y ejecuta `npm run setup`.
+- **¿No aparece el botón «Log in with Instagram»?** En el móvil solo aparece el formulario de contraseña. Usa la contraseña, o un ordenador.
+- **Una página de «Un segundo» que se recarga sola**: algo falló un momento. Si no se quita, mira «Todo se paró a la vez».
+- **«Log in with Instagram» te rechaza**: solo deja entrar a la cuenta de Instagram para la que se instaló. ¿Pusiste mal el usuario? Corrige `instagram_handle` en `fewchat.config.json` y ejecuta `npm run setup`.
 
-## Everything stopped at once
+## Todo se paró a la vez
 
-**"Application request limit reached" (code 4) in Problems, or a phone alert saying "Meta's rate limit"**: Meta caps how many calls your Meta app can make, and a post that blows up can use it up (it happened to an account sending about 400 comment DMs an hour, ten minutes after it moved to Unified login). When Instagram says so, FewChat stops calling it for 5 minutes (longer each time it happens again, up to an hour, or as long as Meta says), so it can't make things worse. Nothing is lost while it waits: comment DMs queue, automation messages wait and continue from where they stopped, and broadcasts pause themselves. You'll see the alert at most once an hour. Don't restart or redeploy to "fix" it; it clears by itself. While Meta reports your app over 75% of its budget, FewChat also skips what can wait (profile pictures, the missed-message check, broadcasts) so the rest goes to replies.
+**«Application request limit reached» (code 4) en Problemas, o una alerta en el móvil sobre el límite de Meta**: Meta limita cuántas llamadas puede hacer tu app, y un post que explota puede agotarlo. Cuando pasa, la app deja de llamar a Instagram durante 5 minutos (más cada vez que se repite, hasta una hora) para no empeorarlo. No se pierde nada: los DMs por comentario esperan en cola, los mensajes de las automatizaciones continúan donde se quedaron y los envíos masivos se pausan solos. No reinicies ni vuelvas a publicar para «arreglarlo»: se resuelve solo.
 
-On Cloudflare's free plan the database can only read and write so much per day. A busy inbox uses it up, and then the console, your automations and incoming messages all pause until midnight UTC. Nothing is lost: missed comments and messages are picked up afterwards. The fix is Workers Paid ($5 a month), which FewChat needs for real use anyway: dash.cloudflare.com → Workers & Pages → Plans.
+En el plan gratis de Cloudflare la base de datos solo puede leer y escribir cierta cantidad al día. Una bandeja con movimiento la agota, y la consola, las automatizaciones y los mensajes entrantes se paran hasta medianoche UTC. La solución es Workers Paid (5 $ al mes).
 
-## Updating
+## Actualizar
 
-| What you see | What to do |
+| Lo que ves | Qué hacer |
 | --- | --- |
-| "Not possible to fast-forward" or "Your local changes would be overwritten" | You changed FewChat's code, and the update changes the same files. Nothing was changed and your live FewChat still runs. Commit your changes (`git add -A && git commit -m "My changes"`), run `git pull --no-rebase`, then `npm run update` again. Details in README.md under "Getting updates". |
-| "Already up to date", but you know there's a newer version | Your folder is a copy of a GitHub fork. Click **Sync fork** on your fork's GitHub page, then run `npm run update`. |
-| "CONFLICT" after `git pull --no-rebase` | You and the update changed the same lines. Git marks each spot in the file between `<<<<<<<` and `>>>>>>>`. Keep what you want, delete the markers, then `git add -A && git commit`. Or ask your AI agent to finish the merge and keep your changes. |
+| «Not possible to fast-forward» o «Your local changes would be overwritten» | Cambiaste código y la actualización toca los mismos archivos. No se cambió nada y tu app sigue funcionando. Guarda tus cambios (`git add -A && git commit -m "Mis cambios"`), ejecuta `git pull --no-rebase` y luego `npm run update` otra vez. O pídele a Claude Code que lo haga conservando tus cambios. |
+| «CONFLICT» después de `git pull --no-rebase` | Tú y la actualización cambiasteis las mismas líneas. Git marca cada sitio entre `<<<<<<<` y `>>>>>>>`. Deja lo que quieras, borra las marcas y haz `git add -A && git commit`. O pídele a tu agente de IA que termine la fusión. |
 
-## Watching it live
+## Verlo en directo
 
 ```bash
 npx wrangler tail
 ```
 
-Shows what your FewChat is doing right now, as it happens. Send yourself a test DM and watch it arrive. Press Ctrl+C to stop.
+Muestra lo que hace tu app en este momento. Envíate un DM de prueba y míralo llegar. Pulsa Ctrl+C para parar.
 
-## Starting over, or removing FewChat
+## Empezar de cero o desinstalar
 
-To redo your answers: delete `fewchat.config.json` and run `npm run setup`.
+Para volver a responder las preguntas: borra `fewchat.config.json` y ejecuta `npm run setup`.
 
-To remove FewChat from Cloudflare completely (this deletes your conversations and automations for good), run these in order. Replace `fewchat` if you chose another name:
+Para quitar la app de Cloudflare del todo (esto borra tus conversaciones y automatizaciones para siempre), ejecuta esto en orden. Cambia `creatorlab-dm` si elegiste otro nombre:
 
 ```bash
-npx wrangler queues consumer remove fewchat-send fewchat
+npx wrangler queues consumer remove creatorlab-dm-send creatorlab-dm
 ```
 
 ```bash
-npx wrangler delete --name fewchat
+npx wrangler delete --name creatorlab-dm
 ```
 
 ```bash
-npx wrangler queues delete fewchat-send
+npx wrangler queues delete creatorlab-dm-send
 ```
 
 ```bash
-npx wrangler d1 delete fewchat
+npx wrangler d1 delete creatorlab-dm
 ```
 
-Then delete your app on developers.facebook.com, and remove it in Instagram under Settings → Website permissions → Apps and websites.
+Después borra tu app en developers.facebook.com y quítala en Instagram en Configuración → Permisos de sitios web → Apps y sitios web.
 
-## Asking for help
+## Pedir ayuda
 
-Open an issue on GitHub with what `npm run check` prints and what you expected to happen. **Never post your `.env` or `MY-SETUP.md`**: they hold your passwords.
+Pregunta en la comunidad Creator Lab con lo que muestra `npm run check` y lo que esperabas que pasara. **Nunca publiques tu `.env` ni tu `MY-SETUP.md`**: contienen tus contraseñas.

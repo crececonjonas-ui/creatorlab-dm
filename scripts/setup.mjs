@@ -129,7 +129,7 @@ const BLANK = {
   link: "",
   community_name: "",
   skool_slugs: [],
-  worker_name: "fewchat",
+  worker_name: "creatorlab-dm",
   cloudflare_account_id: "",
   database_id: "",
   instagram_app_id: "",
@@ -169,7 +169,7 @@ function readConfig() {
   try {
     return { ...BLANK, ...JSON.parse(readFileSync(CONFIG, "utf8")) };
   } catch (e) {
-    throw fail([`fewchat.config.json isn't valid JSON (${e.message}).`, "Fix the typo, or delete the file and run `npm run setup` again to answer the questions fresh."]);
+    throw fail([`fewchat.config.json no es un JSON válido (${e.message}).`, "Corrige el error, o borra el archivo y vuelve a ejecutar `npm run setup` para responder las preguntas de nuevo."]);
   }
 }
 function saveConfig(c) {
@@ -213,7 +213,7 @@ const ts = (s) => JSON.stringify(String(s)); // a safe TypeScript / JSON string 
 // Writes wrangler.jsonc and src/brand.ts from their templates. A value you haven't given yet stays a REPLACE marker,
 // which is what `npm run deploy` looks for before it lets anything go live.
 function build(c) {
-  const name = c.worker_name || "fewchat";
+  const name = c.worker_name || "creatorlab-dm";
   let w = readFileSync(at("templates", "wrangler.jsonc"), "utf8");
   w = w
     .replace('"name": "fewchat"', `"name": ${ts(name)}${c.cloudflare_account_id ? `,\n  "account_id": ${ts(c.cloudflare_account_id)}` : ""}`)
@@ -293,33 +293,33 @@ function accounts(out) {
 async function signIn(c) {
   let who = wrangler(["whoami"]);
   if (!who.ok || /not authenticated|not logged in/i.test(who.out)) {
-    say("  A browser tab opens now. Sign in to Cloudflare (or create a free account) and click " + bold("Allow") + ".");
-    info("Cloudflare is where FewChat runs. Nothing is charged for signing in.");
+    say("  Ahora se abre una pestaña del navegador. Entra en Cloudflare (o crea una cuenta gratis) y haz clic en " + bold("Allow") + " (Permitir).");
+    info("Cloudflare es donde funciona Creator Lab DM. Entrar no cuesta nada.");
     wrangler(["login"], { show: true });
     who = wrangler(["whoami"]);
     if (!who.ok || /not authenticated|not logged in/i.test(who.out)) {
-      throw fail(["Cloudflare sign-in didn't finish.", "Run `npm run setup` again and click Allow in the browser tab it opens."]);
+      throw fail(["No se completó el inicio de sesión en Cloudflare.", "Vuelve a ejecutar `npm run setup` y haz clic en Allow en la pestaña que se abre."]);
     }
   }
-  ok("Signed in to Cloudflare");
+  ok("Sesión iniciada en Cloudflare");
   const list = accounts(who.out);
   if (c.cloudflare_account_id || process.env.CLOUDFLARE_ACCOUNT_ID || list.length <= 1) return;
   // More than one Cloudflare account on this login: FewChat has to know which one to live in.
   const wanted = flag("account");
   let pick = list.find((a) => a.id === wanted || a.name === wanted);
   if (!pick && TTY) {
-    say("  Your login can use more than one Cloudflare account:");
+    say("  Tu usuario tiene acceso a más de una cuenta de Cloudflare:");
     list.forEach((a, i) => say(`    ${i + 1}. ${a.name}`));
-    const n = await ask("Which one should FewChat run in? Type its number.", { check: (v) => (list[Number(v) - 1] ? null : `Type a number from 1 to ${list.length}.`) });
+    const n = await ask("¿En cuál quieres instalarlo? Escribe su número.", { check: (v) => (list[Number(v) - 1] ? null : `Escribe un número del 1 al ${list.length}.`) });
     pick = list[Number(n) - 1];
   }
   if (!pick) {
-    throw waitFor(["Your Cloudflare login can use more than one account. Run setup again with the one to use:", ...list.map((a) => `  npm run setup -- --account=${a.id}    (${a.name})`)]);
+    throw waitFor(["Tu usuario de Cloudflare tiene varias cuentas. Vuelve a ejecutar el setup indicando cuál usar:", ...list.map((a) => `  npm run setup -- --account=${a.id}    (${a.name})`)]);
   }
   c.cloudflare_account_id = pick.id;
   saveConfig(c);
   build(c);
-  ok(`Using the Cloudflare account "${pick.name}"`);
+  ok(`Usando la cuenta de Cloudflare "${pick.name}"`);
 }
 
 function workerExists(name) {
@@ -330,7 +330,7 @@ function workerExists(name) {
 
 function d1List() {
   const r = wrangler(["d1", "list", "--json"]);
-  if (!r.ok) throw fail(["Couldn't read your Cloudflare databases:", `      ${reason(r.out)}`]);
+  if (!r.ok) throw fail(["No pude leer tus bases de datos de Cloudflare:", `      ${reason(r.out)}`]);
   return JSON.parse(r.out.slice(r.out.indexOf("[")));
 }
 function ensureDatabase(c) {
@@ -340,27 +340,27 @@ function ensureDatabase(c) {
     return;
   }
   const mine = d1List().find((d) => d.name === name);
-  if (c.database_id && mine?.uuid === c.database_id) return ok(`Database "${name}" is there`);
+  if (c.database_id && mine?.uuid === c.database_id) return ok(`La base de datos "${name}" ya existe`);
   if (mine) {
     c.database_id = mine.uuid;
-    return ok(`Found your database "${name}" and connected it`);
+    return ok(`Encontré tu base de datos "${name}" y la conecté`);
   }
   const made = wrangler(["d1", "create", name]);
   const created = made.ok ? d1List().find((d) => d.name === name) : null;
-  if (!created) throw fail([`Cloudflare didn't create the database "${name}":`, `      ${reason(made.out)}`]);
+  if (!created) throw fail([`Cloudflare no creó la base de datos "${name}":`, `      ${reason(made.out)}`]);
   c.database_id = created.uuid;
-  ok(`Created your database "${name}"`);
+  ok(`Base de datos "${name}" creada`);
 }
 function ensureQueue(c) {
   if (LOCAL) return;
   const name = `${c.worker_name}-send`;
   const r = wrangler(["queues", "create", name]);
-  if (r.ok) return ok(`Created the send queue "${name}"`);
-  if (/already (exists|taken)|11009/i.test(r.out)) return ok(`Send queue "${name}" is there`);
+  if (r.ok) return ok(`Cola de envío "${name}" creada`);
+  if (/already (exists|taken)|11009/i.test(r.out)) return ok(`La cola de envío "${name}" ya existe`);
   throw fail([
-    `Cloudflare didn't create the send queue "${name}":`,
+    `Cloudflare no creó la cola de envío "${name}":`,
     `      ${reason(r.out)}`,
-    "If it says queues aren't on your plan: open dash.cloudflare.com → Workers & Pages → Plans, switch to Workers Paid ($5 a month), then run `npm run setup` again.",
+    "Si dice que las colas no están en tu plan: abre dash.cloudflare.com → Workers & Pages → Plans, cambia a Workers Paid (5 $ al mes) y vuelve a ejecutar `npm run setup`.",
   ]);
 }
 
@@ -387,7 +387,7 @@ const record = (names) => `CREATE TABLE IF NOT EXISTS ${TRACK} (name TEXT PRIMAR
 // Brings the database up to this folder's version: everything on a new one, only what's new on an existing one.
 function migrate(c) {
   const seen = sql(c, `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('leads', '${TRACK}')`);
-  if (!seen.ok) throw fail(["Couldn't read the database:", `      ${reason(seen.out)}`]);
+  if (!seen.ok) throw fail(["No pude leer la base de datos:", `      ${reason(seen.out)}`]);
   const has = new Set(seen.rows.map((r) => r.name));
   const all = migrationFiles();
   const scratch = at(".wrangler", "setup.sql");
@@ -397,8 +397,8 @@ function migrate(c) {
     // New database: the base tables, every change since, and the list of what's in, as one upload.
     writeFileSync(scratch, joined(readFileSync(at("schema.sql"), "utf8"), ...all.map((f) => readFileSync(at("migrations", f), "utf8")), record(all)));
     const r = runSqlFile(c, scratch);
-    if (!r.ok) throw fail(["Building the database tables failed:", `      ${reason(r.out)}`, "Run `npm run setup` again. If it keeps failing, the details are in .wrangler/setup.log."]);
-    return ok(`Built the database tables (${all.length + 1} files)`);
+    if (!r.ok) throw fail(["Falló la creación de las tablas:", `      ${reason(r.out)}`, "Vuelve a ejecutar `npm run setup`. Si sigue fallando, los detalles están en .wrangler/setup.log."]);
+    return ok(`Tablas de la base de datos creadas (${all.length + 1} archivos)`);
   }
 
   let applied;
@@ -410,29 +410,29 @@ function migrate(c) {
     applied = new Set();
     for (const f of all) {
       const r = runSqlFile(c, at("migrations", f));
-      if (!r.ok && !/duplicate column name|already exists/i.test(r.out)) throw fail([`Database change ${f} failed:`, `      ${reason(r.out)}`]);
+      if (!r.ok && !/duplicate column name|already exists/i.test(r.out)) throw fail([`Falló el cambio de base de datos ${f}:`, `      ${reason(r.out)}`]);
       applied.add(f);
     }
     writeFileSync(scratch, record(all));
     runSqlFile(c, scratch);
-    return ok("Database was set up before this installer: checked every change and noted them");
+    return ok("La base de datos ya existía: revisé cada cambio y los anoté");
   }
   const fresh = all.filter((f) => !applied.has(f));
-  if (!fresh.length) return ok("Database is up to date");
+  if (!fresh.length) return ok("La base de datos está al día");
   for (const f of fresh) {
     writeFileSync(scratch, joined(readFileSync(at("migrations", f), "utf8"), record([f])));
     const r = runSqlFile(c, scratch);
-    if (!r.ok) throw fail([`Database change ${f} failed:`, `      ${reason(r.out)}`, "Nothing was deployed. The details are in .wrangler/setup.log."]);
+    if (!r.ok) throw fail([`Falló el cambio de base de datos ${f}:`, `      ${reason(r.out)}`, "No se publicó nada. Los detalles están en .wrangler/setup.log."]);
   }
-  ok(`Applied ${fresh.length} new database change${fresh.length === 1 ? "" : "s"}`);
+  ok(`Aplicado${fresh.length === 1 ? "" : "s"} ${fresh.length} cambio${fresh.length === 1 ? "" : "s"} nuevo${fresh.length === 1 ? "" : "s"} en la base de datos`);
 }
 
 function pushSecrets(c) {
   const env = readEnv();
   const values = Object.fromEntries(SECRET_NAMES.filter((k) => env[k]).map((k) => [k, env[k]]));
   const r = wrangler(["secret", "bulk", "--name", c.worker_name], { input: JSON.stringify(values) });
-  if (!r.ok) throw fail(["Couldn't store your passwords and keys in the Worker:", `      ${reason(r.out)}`]);
-  ok(`Stored ${Object.keys(values).length} passwords and keys in the Worker ${dim("(encrypted; nobody can read them back)")}`);
+  if (!r.ok) throw fail(["No pude guardar tus contraseñas y claves en el Worker:", `      ${reason(r.out)}`]);
+  ok(`Guardadas ${Object.keys(values).length} contraseñas y claves en el Worker ${dim("(cifradas; nadie puede volver a leerlas)")}`);
 }
 
 async function deploy(c, label) {
@@ -440,19 +440,19 @@ async function deploy(c, label) {
   if (!r.ok && /workers\.dev subdomain|register a workers\.dev/i.test(r.out)) {
     if (!TTY) {
       throw waitFor([
-        "Your Cloudflare account doesn't have a workers.dev address yet (every account picks one, once).",
-        "Open dash.cloudflare.com → Workers & Pages. It asks you to choose a subdomain: pick any name, save, then run `npm run setup` again.",
+        "Tu cuenta de Cloudflare aún no tiene una dirección workers.dev (cada cuenta elige una, una sola vez).",
+        "Abre dash.cloudflare.com → Workers & Pages. Te pedirá elegir un subdominio: pon cualquier nombre, guarda y vuelve a ejecutar `npm run setup`.",
       ]);
     }
-    say("  Cloudflare needs you to pick your workers.dev address (once per account). Answer its question below:");
+    say("  Cloudflare necesita que elijas tu dirección workers.dev (una vez por cuenta). Responde a su pregunta aquí abajo:");
     wrangler(["deploy"], { show: true });
     r = wrangler(["deploy"]);
   }
   if (!r.ok) {
     const hints = [];
-    if (/verify your email|email.*verif/i.test(r.out)) hints.push("Cloudflare wants your email address verified first: click the link in the email it sent you, then run `npm run setup` again.");
-    if (/durable objects|paid plan|10097|plan/i.test(r.out)) hints.push("If this mentions your plan: dash.cloudflare.com → Workers & Pages → Plans → Workers Paid ($5 a month), then run `npm run setup` again.");
-    throw fail([`Putting FewChat live failed (${label}):`, `      ${reason(r.out)}`, ...hints]);
+    if (/verify your email|email.*verif/i.test(r.out)) hints.push("Cloudflare quiere que primero verifiques tu email: haz clic en el enlace del correo que te envió y vuelve a ejecutar `npm run setup`.");
+    if (/durable objects|paid plan|10097|plan/i.test(r.out)) hints.push("Si menciona tu plan: dash.cloudflare.com → Workers & Pages → Plans → Workers Paid (5 $ al mes) y vuelve a ejecutar `npm run setup`.");
+    throw fail([`Falló la publicación de Creator Lab DM (${label}):`, `      ${reason(r.out)}`, ...hints]);
   }
   const url = r.out.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i)?.[0] ?? null;
   return url;
@@ -496,7 +496,7 @@ async function instagram(c, s, path) {
 }
 const ago = (ms) => {
   const min = Math.round((Date.now() - ms) / 60_000);
-  return min < 2 ? "just now" : min < 120 ? `${min} minutes ago` : min < 48 * 60 ? `${Math.round(min / 60)} hours ago` : `${Math.round(min / 1440)} days ago`;
+  return min < 2 ? "ahora mismo" : min < 120 ? `hace ${min} minutos` : min < 48 * 60 ? `hace ${Math.round(min / 60)} horas` : `hace ${Math.round(min / 1440)} días`;
 };
 
 // ------------------------------------------------------------------------------------- your own page of instructions
@@ -505,76 +505,77 @@ const WEBHOOK_FIELDS = ["messages", "messaging_postbacks", "messaging_seen", "me
 // Unified login also needs standby: a thread another app owns (Manychat's, say) sends our app its events there.
 const UNIFIED_FIELDS = [...WEBHOOK_FIELDS, "standby"];
 // Where MY-SETUP.md covers publishing the app, and what to do about a webhook that isn't set: the two usual causes.
-const notLive = (c) => (c.login === "unified" ? "step 8" : "step 9");
-const noHook = (c) => (c.login === "unified" ? "its webhook isn't set (`npm run setup` sets it again)" : "its webhook wasn't saved (step 5)");
+const notLive = (c) => (c.login === "unified" ? "paso 8" : "paso 9");
+const noHook = (c) => (c.login === "unified" ? "su webhook no está configurado (`npm run setup` lo vuelve a configurar)" : "su webhook no se guardó (paso 5)");
 function metaSteps(c) {
   const host = c.url.replace(/^https:\/\//, "");
-  const webhook = `   - Callback URL: \`${c.url}/meta\`\n   - Verify token: \`${readEnv().META_VERIFY_TOKEN ?? "(in .env: META_VERIFY_TOKEN)"}\`\n   - Fields: ${WEBHOOK_FIELDS.map((f) => `\`${f}\``).join(", ")}`;
-  const basic = `   - App domains: \`${host}\`\n   - Privacy policy URL: \`${c.url}/privacy\`\n   - Terms of service URL: \`${c.url}/terms\`\n   - User data deletion → Data deletion callback URL: \`${c.url}/data-deletion\`\n   - Category: any that fits (for example Business and pages)\n   - App icon: any square picture (assets/icon.png in this folder works)`;
-  const tester = `In the left menu open **App roles → Roles**, click **Add people**, choose **Instagram tester** and add @${c.instagram_handle}. Then, in the Instagram app or on instagram.com: **Settings → Website permissions → Apps and websites → Tester invites → Accept**.`;
-  const live = `At the top of the app's page, switch **App mode** from Development to **Live**. (If Meta asks for a "data use checkup" or business details first, fill those in. You do **not** need App Review for your own account.)`;
+  const webhook = `   - Callback URL: \`${c.url}/meta\`\n   - Verify token: \`${readEnv().META_VERIFY_TOKEN ?? "(en .env: META_VERIFY_TOKEN)"}\`\n   - Campos (fields): ${WEBHOOK_FIELDS.map((f) => `\`${f}\``).join(", ")}`;
+  const basic = `   - App domains: \`${host}\`\n   - Privacy policy URL: \`${c.url}/privacy\`\n   - Terms of service URL: \`${c.url}/terms\`\n   - User data deletion → Data deletion callback URL: \`${c.url}/data-deletion\`\n   - Category: la que encaje (por ejemplo Business and pages)\n   - App icon: cualquier imagen cuadrada (sirve assets/icon.png de esta carpeta)`;
+  const tester = `En el menú de la izquierda abre **App roles → Roles**, haz clic en **Add people**, elige **Instagram tester** y añade @${c.instagram_handle}. Después, en la app de Instagram o en instagram.com: **Configuración → Permisos de sitios web → Apps y sitios web → Invitaciones de evaluador → Aceptar**.`;
+  const live = `Arriba en la página de la app, cambia **App mode** de Development a **Live**. (Si Meta te pide antes un "data use checkup" o datos del negocio, rellénalos. **No** necesitas App Review para tu propia cuenta.)`;
   if (c.login === "unified") {
     return [
-      `1. Open https://developers.facebook.com/apps and log in with the Facebook account that manages your Instagram. If it asks you to register as a developer, say yes (free).`,
-      `2. Click **Create app**. Name it anything (for example "FewChat"). On **Use cases**, pick **Content management** on the left, then **Manage messaging & content on Instagram**. On **Business**, pick your business portfolio (or make one: it's free). Then **Next** until **Create app**.`,
-      `3. Your Instagram account has to be in that business portfolio: it's how you'll pick it at login, with no Instagram password. If it isn't yet, add it at https://business.facebook.com/settings → **Accounts → Instagram accounts → Add**.`,
-      `4. On the app's dashboard click **Customize the Manage messaging & content on Instagram use case**. You land on **API setup with Unified login** (Meta says "API setup with Instagram login is not available for newer apps": that's expected). Under **1. Configure your app**, click **Create new configuration**, then **Create from template**. Copy the **Configuration ID** it shows: setup asks for it at the end.`,
-      `5. Under **Register a new redirect URL** on the same page, paste \`${c.url}/auth/callback\` and click **Save**.`,
-      `6. In the left menu open **Use cases**, then **Customize**, then **Permissions and features**. Find \`business_management\` and click **Add** (without it the login works but FewChat can't see your account), then do the same for \`pages_show_list\`.`,
-      `7. In the left menu open **Facebook Login for Business → Configurations**, click **Edit** on the configuration, and click **Next** to the end:\n   - Assets: tick **Pages** and untick **Ad accounts**. (When you log in, you'll share the Facebook Page your Instagram is linked to: without it Instagram sends FewChat your comments but **not your DMs**. No linked Page? Just leave the Page empty then.)\n   - Permissions: tick \`business_management\` and \`pages_show_list\`; keep \`instagram_basic\`, \`instagram_manage_messages\` and \`instagram_manage_comments\`; untick the ads ones and \`instagram_content_publish\`. **Save**.`,
-      `8. In the left menu open **App settings → Basic** and fill in, then **Save changes**:\n${basic}\n   At the top of that page are the **App ID** and the **App secret** (click Show). Setup asks for both at the end. Then click **Publish** in the left menu and **Publish** again. (No App Review: your own account is enough.)\n\n   The webhook (where Instagram sends your DMs and comments) isn't a step: setup sets it on your app by itself once it has the App ID and secret.`,
+      `1. Abre https://developers.facebook.com/apps y entra con la cuenta de Facebook que gestiona tu Instagram. Si te pide registrarte como desarrollador, acepta (es gratis).`,
+      `2. Haz clic en **Create app**. Ponle cualquier nombre (por ejemplo "Creator Lab DM"). En **Use cases**, elige **Content management** a la izquierda y luego **Manage messaging & content on Instagram**. En **Business**, elige tu portfolio empresarial (o crea uno: es gratis). Luego **Next** hasta **Create app**.`,
+      `3. Tu cuenta de Instagram tiene que estar en ese portfolio empresarial: así la eliges al iniciar sesión, sin contraseña de Instagram. Si aún no está, añádela en https://business.facebook.com/settings → **Accounts → Instagram accounts → Add**.`,
+      `4. En el panel de la app haz clic en **Customize the Manage messaging & content on Instagram use case**. Llegas a **API setup with Unified login** (Meta dice "API setup with Instagram login is not available for newer apps": es normal). En **1. Configure your app**, haz clic en **Create new configuration** y luego en **Create from template**. Copia el **Configuration ID** que aparece: el setup te lo pide al final.`,
+      `5. En **Register a new redirect URL**, en esa misma página, pega \`${c.url}/auth/callback\` y haz clic en **Save**.`,
+      `6. En el menú de la izquierda abre **Use cases**, luego **Customize** y luego **Permissions and features**. Busca \`business_management\` y haz clic en **Add** (sin él puedes iniciar sesión pero la app no ve tu cuenta), y haz lo mismo con \`pages_show_list\`.`,
+      `7. En el menú de la izquierda abre **Facebook Login for Business → Configurations**, haz clic en **Edit** en la configuración y pulsa **Next** hasta el final:\n   - Assets: marca **Pages** y desmarca **Ad accounts**. (Al iniciar sesión compartirás la página de Facebook vinculada a tu Instagram: sin ella Instagram envía tus comentarios pero **no tus DMs**. ¿No tienes página vinculada? Déjala vacía.)\n   - Permissions: marca \`business_management\` y \`pages_show_list\`; deja \`instagram_basic\`, \`instagram_manage_messages\` e \`instagram_manage_comments\`; desmarca los de anuncios y \`instagram_content_publish\`. **Save**.`,
+      `8. En el menú de la izquierda abre **App settings → Basic**, rellena esto y pulsa **Save changes**:\n${basic}\n   Arriba en esa página están el **App ID** y el **App secret** (pulsa Show). El setup te pide los dos al final. Luego haz clic en **Publish** en el menú de la izquierda y otra vez en **Publish**. (Sin App Review: basta con tu propia cuenta.)\n\n   El webhook (por donde Instagram envía tus DMs y comentarios) no es un paso: el setup lo configura solo cuando tiene el App ID y el secret.`,
     ];
   }
   return [
-    `1. Open https://developers.facebook.com/apps and log in with the Facebook account that manages your Instagram. If it asks you to register as a developer, say yes (free).`,
-    `2. Click **Create app**. Name it anything (for example "FewChat"). When it asks what the app is for, choose **Other**, then the type **Business**.`,
-    `3. On the app's page, find **Instagram** in the product list and click **Set up**. Pick **API setup with Instagram login**.`,
-    `4. That page shows an **Instagram app ID** and an **Instagram app secret** (click Show). Setup asks you for both at the end: keep the tab open.`,
-    `5. Under **Configure webhooks** paste these two, click **Verify and save**, then switch on every field in the list below it:\n${webhook}`,
-    `6. Under **Set up Instagram business login** (open that section first, the button does nothing while it's folded), click **Business login settings** and paste:\n   - OAuth redirect URI: \`${c.url}/auth/callback\`\n   - Deauthorize callback URL: \`${c.url}/deauthorize\`\n   - Data deletion request URL: \`${c.url}/data-deletion\``,
-    `7. In the left menu open **App settings → Basic** and fill in, then **Save changes**:\n${basic}`,
+    `1. Abre https://developers.facebook.com/apps y entra con la cuenta de Facebook que gestiona tu Instagram. Si te pide registrarte como desarrollador, acepta (es gratis).`,
+    `2. Haz clic en **Create app**. Ponle cualquier nombre (por ejemplo "Creator Lab DM"). Cuando pregunte para qué es la app, elige **Other** y luego el tipo **Business**.`,
+    `3. En la página de la app, busca **Instagram** en la lista de productos y haz clic en **Set up**. Elige **API setup with Instagram login**.`,
+    `4. Esa página muestra un **Instagram app ID** y un **Instagram app secret** (pulsa Show). El setup te pide los dos al final: deja la pestaña abierta.`,
+    `5. En **Configure webhooks** pega estos dos valores, pulsa **Verify and save** y activa todos los campos de la lista de abajo:\n${webhook}`,
+    `6. En **Set up Instagram business login** (despliega primero esa sección: el botón no hace nada mientras está plegada), haz clic en **Business login settings** y pega:\n   - OAuth redirect URI: \`${c.url}/auth/callback\`\n   - Deauthorize callback URL: \`${c.url}/deauthorize\`\n   - Data deletion request URL: \`${c.url}/data-deletion\``,
+    `7. En el menú de la izquierda abre **App settings → Basic**, rellena esto y pulsa **Save changes**:\n${basic}`,
     `8. ${tester}`,
     `9. ${live}`,
   ];
 }
 function writeSheet(c) {
   const env = readEnv();
-  const text = `# My FewChat setup
+  const text = `# Mi instalación de Creator Lab DM
 
-**Keep this file to yourself.** It holds your console password. Git ignores it, so it never leaves this computer.
-It is rewritten every time you run \`npm run setup\`.
+**Guárdate este archivo para ti.** Contiene la contraseña de tu consola. Git lo ignora, así que nunca sale de este ordenador.
+Se reescribe cada vez que ejecutas \`npm run setup\`.
 
-## Your console
+## Tu consola
 
-- Address: ${c.url}/login
-- Log in with the **Log in with Instagram** button (on a computer), or with this password:
-- Password: \`${env.ADMIN_PASSWORD ?? ""}\`
+- Dirección: ${c.url}/login
+- Entra con el botón **Log in with Instagram** (desde un ordenador), o con esta contraseña:
+- Contraseña: \`${env.ADMIN_PASSWORD ?? ""}\`
 
-## The Meta app (about 15 minutes, once)
+## La app de Meta (unos 15 minutos, una sola vez)
 
-Instagram only lets an app send DMs for you if you register that app with Meta. It's free, and yours alone.
-Paste the values exactly as they are here.
+Instagram solo deja que una app envíe DMs por ti si registras esa app en Meta. Es gratis y solo tuya.
+Pega los valores exactamente como aparecen aquí. Los nombres de botones están en inglés, tal como los muestra Meta; si
+tienes Meta en español, busca el equivalente en la misma posición.
 
-**Using Claude Code with a browser (Claude in Chrome)?** Say "do the Meta steps for me": it clicks through all of these in
-your browser. You only log in when Meta asks for your password, and paste the App secret into the terminal yourself.
+**¿Usas Claude Code con navegador (Claude in Chrome)?** Dile "haz los pasos de Meta por mí": hace todos los clics en
+tu navegador. Tú solo inicias sesión cuando Meta te pida la contraseña y pegas el App secret en la terminal.
 
 ${metaSteps(c).join("\n\n")}
 
-When that's done, run \`npm run setup\` again: it asks for ${c.login === "unified" ? "the App ID, the App secret and the Configuration ID" : "the Instagram app ID and secret"}, then finishes on its own.
+Cuando termines, vuelve a ejecutar \`npm run setup\`: te pide ${c.login === "unified" ? "el App ID, el App secret y el Configuration ID" : "el Instagram app ID y el secret"} y termina solo.
 
-## Connect your Instagram account (after the Meta app)
+## Conecta tu cuenta de Instagram (después de la app de Meta)
 
-1. On a computer, open ${c.url}/login and click **Log in with Instagram**.
-2. ${c.login === "unified" ? `Meta opens as your Facebook account: pick your business portfolio, **the Facebook Page your Instagram is linked to** (Business settings → Instagram accounts → your account → Connected assets shows which), and @${c.instagram_handle} only. Then **Next**, **Confirm**, **Finish**.` : `Log in as @${c.instagram_handle} and approve the three permissions.`} That connects your account.
-3. Run \`npm run check\`: it tells you whether everything is working.
+1. Desde un ordenador, abre ${c.url}/login y haz clic en **Log in with Instagram**.
+2. ${c.login === "unified" ? `Meta se abre con tu cuenta de Facebook: elige tu portfolio empresarial, **la página de Facebook vinculada a tu Instagram** (la ves en Business settings → Instagram accounts → tu cuenta → Connected assets) y solo @${c.instagram_handle}. Luego **Next**, **Confirm**, **Finish**.` : `Entra como @${c.instagram_handle} y aprueba los tres permisos.`} Con eso tu cuenta queda conectada.
+3. Ejecuta \`npm run check\`: te dice si todo funciona.
 
-If the button gives an error, log in with the password instead and click **Connect Instagram** at the top left.
+Si el botón da error, entra con la contraseña y haz clic en **Conectar Instagram** arriba a la izquierda.
 
-## Useful later
+## Útil para más adelante
 
-- \`npm run check\`: is everything working? What's wrong, in plain words.
-- \`npm run update\`: get the newest version of FewChat.
-- Your settings: \`fewchat.config.json\`. Your passwords and keys: \`.env\`. Change either, then run \`npm run setup\`.
+- \`npm run check\`: ¿funciona todo? Qué falla, en palabras sencillas.
+- \`npm run update\`: descarga la versión más nueva de Creator Lab DM.
+- Tus ajustes: \`fewchat.config.json\`. Tus contraseñas y claves: \`.env\`. Cambia cualquiera y ejecuta \`npm run setup\`.
 `;
   writeFileSync(SHEET, text);
 }
@@ -584,35 +585,35 @@ If the button gives an error, log in with the password instead and click **Conne
 async function basics(c) {
   const given = { instagram_handle: flag("handle"), business_name: flag("business"), contact_email: flag("email"), website: flag("website"), link: flag("link"), worker_name: flag("name"), instagram_app_id: flag("app-id"), login: flag("login"), login_config_id: flag("config-id") };
   for (const [k, v] of Object.entries(given)) if (v && v !== "true") c[k] = v;
-  if (c.login && !/^(unified|instagram)$/.test(c.login)) throw fail(`--login is unified or instagram, not "${c.login}".`);
+  if (c.login && !/^(unified|instagram)$/.test(c.login)) throw fail(`--login es unified o instagram, no "${c.login}".`);
   c.login ||= c.instagram_app_id ? "instagram" : "unified"; // an install from before Unified login keeps its Instagram login
   const need = ["instagram_handle", "business_name", "contact_email"].filter((k) => !c[k]);
   if (need.length && !TTY) {
     throw waitFor([
-      "I need three answers before I can start. Pass them like this (quotes around anything with a space):",
-      '  npm run setup -- --handle=yourhandle --business="Your Name or Company" --email=you@example.com',
-      "Optional: --website=example.com   --link=https://the-link-your-dms-send",
+      "Necesito tres respuestas antes de empezar. Pásalas así (entre comillas si llevan espacios):",
+      '  npm run setup -- --handle=tuusuario --business="Tu nombre o empresa" --email=tu@ejemplo.com',
+      "Opcional: --website=ejemplo.com   --link=https://el-enlace-que-envian-tus-dms",
     ]);
   }
   if (need.length) {
-    say("  Three quick questions. Your answers are saved in fewchat.config.json and you can change them later.");
+    say("  Tres preguntas rápidas. Tus respuestas se guardan en fewchat.config.json y puedes cambiarlas después.");
     say();
   }
-  if (!c.instagram_handle) c.instagram_handle = await ask("What's your Instagram username?", { check: (v) => (/^@?[a-z0-9._]{1,30}$/i.test(cleanHandle(v)) ? null : "That doesn't look like an Instagram username. Type it without spaces, like yourhandle.") });
+  if (!c.instagram_handle) c.instagram_handle = await ask("¿Cuál es tu usuario de Instagram?", { check: (v) => (/^@?[a-z0-9._]{1,30}$/i.test(cleanHandle(v)) ? null : "Eso no parece un usuario de Instagram. Escríbelo sin espacios, como tuusuario.") });
   c.instagram_handle = cleanHandle(c.instagram_handle);
-  if (!c.business_name) c.business_name = await ask("Your name or your business's name? " + dim("(shown on your privacy page, which Meta requires)"), { check: (v) => (v ? null : "Type a name.") });
-  if (!c.contact_email) c.contact_email = await ask("An email people can reach you at? " + dim("(also shown on that privacy page)"), { check: (v) => (/^\S+@\S+\.\S+$/.test(v) ? null : "That doesn't look like an email address.") });
-  if (!c.website && TTY && need.length) c.website = await ask("Your website? " + dim("(press Enter to skip)"));
+  if (!c.business_name) c.business_name = await ask("¿Tu nombre o el de tu negocio? " + dim("(aparece en tu página de privacidad, que Meta exige)"), { check: (v) => (v ? null : "Escribe un nombre.") });
+  if (!c.contact_email) c.contact_email = await ask("¿Un email de contacto? " + dim("(también aparece en esa página de privacidad)"), { check: (v) => (/^\S+@\S+\.\S+$/.test(v) ? null : "Eso no parece un email.") });
+  if (!c.website && TTY && need.length) c.website = await ask("¿Tu web? " + dim("(pulsa Enter para saltar)"));
   c.website = cleanSite(c.website || "");
   if (!c.link) {
     const profile = `https://www.instagram.com/${c.instagram_handle}/`;
-    c.link = TTY && need.length ? await ask("One link your DMs can send with a single tap: your site, shop or community. " + dim("(you can change it any time in Settings)"), { fallback: profile, check: (v) => (/^https:\/\/\S+\.\S+$/.test(v) ? null : "Paste the full link, starting with https://") }) : profile;
+    c.link = TTY && need.length ? await ask("Un enlace que tus DMs puedan enviar con un toque: tu web, tienda o comunidad. " + dim("(puedes cambiarlo cuando quieras en Ajustes)"), { fallback: profile, check: (v) => (/^https:\/\/\S+\.\S+$/.test(v) ? null : "Pega el enlace completo, empezando por https://") }) : profile;
   }
   if (!c.skool_slugs?.length && skoolSlug(c.link)) c.skool_slugs = [skoolSlug(c.link)];
-  if (!/^[a-z0-9][a-z0-9-]{0,50}$/.test(c.worker_name)) throw fail(`"${c.worker_name}" can't be a Worker name: use lowercase letters, numbers and dashes.`);
+  if (!/^[a-z0-9][a-z0-9-]{0,50}$/.test(c.worker_name)) throw fail(`"${c.worker_name}" no vale como nombre de Worker: usa minúsculas, números y guiones.`);
   saveConfig(c);
   build(c);
-  ok(`Set up for @${c.instagram_handle} (${c.business_name})`);
+  ok(`Configurado para @${c.instagram_handle} (${c.business_name})`);
 }
 
 async function metaApp(c) {
@@ -620,27 +621,27 @@ async function metaApp(c) {
   const unified = c.login === "unified";
   if (c.instagram_app_id && env.META_APP_SECRET && (!unified || c.login_config_id)) return true;
   const n = metaSteps(c).length;
-  say("  Instagram only lets an app send DMs for you if you register that app with Meta. It's free and takes about 15 minutes.");
-  say(`  Every click, with your own addresses already filled in, is in ${bold("MY-SETUP.md")} in this folder. Open it and follow the ${n} steps.`);
-  say(dim("  Using Claude Code with a browser (Claude in Chrome)? Ask it to do these steps for you: you only log in when Meta asks."));
+  say("  Instagram solo deja que una app envíe DMs por ti si registras esa app en Meta. Es gratis y lleva unos 15 minutos.");
+  say(`  Cada clic, con tus direcciones ya rellenadas, está en ${bold("MY-SETUP.md")} en esta carpeta. Ábrelo y sigue los ${n} pasos.`);
+  say(dim("  ¿Usas Claude Code con navegador (Claude in Chrome)? Pídele que haga estos pasos por ti: tú solo inicias sesión cuando Meta lo pida."));
   say();
   if (!TTY) {
     throw waitFor([
-      `Waiting on the Meta app. When the ${n} steps in MY-SETUP.md are done:`,
+      `Esperando la app de Meta. Cuando termines los ${n} pasos de MY-SETUP.md:`,
       ...(unified
-        ? ["  1. Put the App secret (App settings → Basic) in .env on the line META_APP_SECRET=  (never in chat)", "  2. Run: npm run setup -- --app-id=<the App ID> --config-id=<the Configuration ID>"]
-        : ["  1. Put the Instagram app secret in .env on the line META_APP_SECRET=  (never in chat)", "  2. Run: npm run setup -- --app-id=<the Instagram app ID>"]),
+        ? ["  1. Pon el App secret (App settings → Basic) en .env, en la línea META_APP_SECRET=  (nunca en el chat)", "  2. Ejecuta: npm run setup -- --app-id=<el App ID> --config-id=<el Configuration ID>"]
+        : ["  1. Pon el Instagram app secret en .env, en la línea META_APP_SECRET=  (nunca en el chat)", "  2. Ejecuta: npm run setup -- --app-id=<el Instagram app ID>"]),
     ]);
   }
   openInBrowser("https://developers.facebook.com/apps");
-  const ready = await ask("Type " + bold("done") + ` when you've finished the ${n} steps, or ` + bold("later") + " to stop here and come back.", { check: (v) => (/^(done|later)$/i.test(v) ? null : "Type done or later.") });
-  if (/later/i.test(ready)) throw waitFor(["No problem. When the Meta app is done, run `npm run setup` again: it continues from here."]);
+  const ready = await ask("Escribe " + bold("listo") + ` cuando hayas terminado los ${n} pasos, o ` + bold("luego") + " para parar aquí y volver más tarde.", { check: (v) => (/^(listo|luego|done|later)$/i.test(v) ? null : "Escribe listo o luego.") });
+  if (/^(luego|later)$/i.test(ready)) throw waitFor(["Sin problema. Cuando la app de Meta esté lista, vuelve a ejecutar `npm run setup`: sigue desde aquí."]);
   const id = unified ? "App ID" : "Instagram app ID", secretName = unified ? "App secret" : "Instagram app secret";
-  if (!c.instagram_app_id) c.instagram_app_id = await ask("Paste the " + bold(id) + " (a long number).", { check: (v) => (/^\d{8,20}$/.test(v) ? null : `The ${id} is only digits. It's on ${unified ? "App settings → Basic" : "Instagram → API setup with Instagram login"}.`) });
-  if (unified && !c.login_config_id) c.login_config_id = await ask("Paste the " + bold("Configuration ID") + " from step 4 (a long number).", { check: (v) => (/^\d{6,24}$/.test(v) ? null : "The Configuration ID is only digits. It's under API setup with Unified login → 1. Configure your app.") });
+  if (!c.instagram_app_id) c.instagram_app_id = await ask("Pega el " + bold(id) + " (un número largo).", { check: (v) => (/^\d{8,20}$/.test(v) ? null : `El ${id} son solo cifras. Está en ${unified ? "App settings → Basic" : "Instagram → API setup with Instagram login"}.`) });
+  if (unified && !c.login_config_id) c.login_config_id = await ask("Pega el " + bold("Configuration ID") + " del paso 4 (un número largo).", { check: (v) => (/^\d{6,24}$/.test(v) ? null : "El Configuration ID son solo cifras. Está en API setup with Unified login → 1. Configure your app.") });
   if (!env.META_APP_SECRET) {
-    const secret = await askHidden("Paste the " + bold(secretName) + " (it stays hidden as you paste), then press Enter.");
-    if (!/^[0-9a-f]{20,64}$/i.test(secret)) throw fail([`That doesn't look like an ${secretName} (letters a-f and numbers, about 32 long).`, `Run \`npm run setup\` again and paste the one behind **Show** next to the ${id}.`]);
+    const secret = await askHidden("Pega el " + bold(secretName) + " (no se ve mientras lo pegas) y pulsa Enter.");
+    if (!/^[0-9a-f]{20,64}$/i.test(secret)) throw fail([`Eso no parece un ${secretName} (letras a-f y números, unos 32 caracteres).`, `Vuelve a ejecutar \`npm run setup\` y pega el que aparece al pulsar **Show** junto al ${id}.`]);
     setEnv("META_APP_SECRET", secret);
   }
   saveConfig(c);
@@ -671,58 +672,58 @@ async function connectWebhook(c) {
   if (c.login !== "unified") return;
   // Meta checks the address the moment it's set, and a brand-new workers.dev address can take a few minutes to answer
   // (webhookAnswers already retries for about half a minute).
-  if (!(await webhookAnswers(c))) return warn("Your FewChat address isn't answering yet, so the webhook can't be set. Run `npm run setup` again in a few minutes: it picks up here.");
+  if (!(await webhookAnswers(c))) return warn("Tu dirección todavía no responde, así que no se puede configurar el webhook. Vuelve a ejecutar `npm run setup` en unos minutos: sigue desde aquí.");
   const verifyToken = readEnv().META_VERIFY_TOKEN ?? "";
   const res = await graphApp(c, "POST", `/${c.instagram_app_id}/subscriptions`, { object: "instagram", callback_url: `${c.url}/meta`, verify_token: verifyToken, fields: UNIFIED_FIELDS.join(",") });
   if (!res.success) {
-    warn(`Meta didn't take the webhook (${res.error?.message ?? "no answer"}). Run \`npm run setup\` again: it's safe. If it keeps refusing, set it by hand once:`);
-    return info(`API setup with Unified login → 3. Configure webhooks: callback ${c.url}/meta, verify token ${verifyToken}, Verify and save, then switch on ${UNIFIED_FIELDS.join(", ")}.`);
+    warn(`Meta no aceptó el webhook (${res.error?.message ?? "sin respuesta"}). Vuelve a ejecutar \`npm run setup\`: es seguro. Si sigue rechazándolo, configúralo a mano una vez:`);
+    return info(`API setup with Unified login → 3. Configure webhooks: callback ${c.url}/meta, verify token ${verifyToken}, Verify and save, y activa ${UNIFIED_FIELDS.join(", ")}.`);
   }
   const back = await graphApp(c, "GET", `/${c.instagram_app_id}/subscriptions`);
-  if (webhookSet(back)) return ok("Webhook set on your Meta app (your DMs and comments come here)");
-  warn(`Meta took the webhook but didn't show it back (${back.error?.message ?? "fields missing"}). Run \`npm run check\` in a minute.`);
+  if (webhookSet(back)) return ok("Webhook configurado en tu app de Meta (tus DMs y comentarios llegan aquí)");
+  warn(`Meta aceptó el webhook pero no lo devuelve (${back.error?.message ?? "faltan campos"}). Ejecuta \`npm run check\` en un minuto.`);
 }
 
 async function connectInstagram(c) {
   let s = settings(c);
   if (!s?.ig_token) {
-    say(`  Last step. On this computer, open ${bold(`${c.url}/login`)}`);
-    say(`  Click ${bold("Log in with Instagram")}, ${c.login === "unified" ? `pick the Facebook Page your Instagram is linked to and @${c.instagram_handle} when Meta asks, then Next, Confirm, Finish.` : `log in as @${c.instagram_handle} and approve the three permissions.`}`);
-    if (!TTY) throw waitFor(["Waiting on you to connect Instagram (see above). Then run `npm run check`."]);
+    say(`  Último paso. En este ordenador, abre ${bold(`${c.url}/login`)}`);
+    say(`  Haz clic en ${bold("Log in with Instagram")}, ${c.login === "unified" ? `elige la página de Facebook vinculada a tu Instagram y @${c.instagram_handle} cuando Meta pregunte, luego Next, Confirm, Finish.` : `entra como @${c.instagram_handle} y aprueba los tres permisos.`}`);
+    if (!TTY) throw waitFor(["Esperando a que conectes Instagram (mira arriba). Luego ejecuta `npm run check`."]);
     openInBrowser(`${c.url}/login`);
-    await enter("When Instagram is connected, come back here.");
+    await enter("Cuando Instagram esté conectado, vuelve aquí.");
     s = settings(c);
-    if (!s?.ig_token) throw waitFor(["Instagram isn't connected yet.", `Open ${c.url}/login, click Log in with Instagram, then run \`npm run check\`. If Instagram shows an error there, ${c.login === "unified" ? "step 5 or 7" : "step 6 or 8"} in MY-SETUP.md is the usual cause.`]);
+    if (!s?.ig_token) throw waitFor(["Instagram aún no está conectado.", `Abre ${c.url}/login, haz clic en Log in with Instagram y luego ejecuta \`npm run check\`. Si Instagram muestra un error, la causa habitual es el ${c.login === "unified" ? "paso 5 o 7" : "paso 6 u 8"} de MY-SETUP.md.`]);
   }
   const me = await instagram(c, s, "/me?fields=username");
-  ok(`Instagram is connected${me?.username ? ` as @${me.username}` : ""}`);
-  if (s.webhook_at) return ok(`Instagram is sending FewChat your messages (last one ${ago(Number(s.webhook_at))})`);
-  if (!TTY) return warn("No message has arrived from Instagram yet. Send your account a DM from another account, then run `npm run check`.");
-  say("  Now the real test: from " + bold("another") + " Instagram account (a friend's, or a spare), send your account a DM.");
-  await enter("Sent it?");
+  ok(`Instagram conectado${me?.username ? ` como @${me.username}` : ""}`);
+  if (s.webhook_at) return ok(`Instagram ya te envía los mensajes (el último ${ago(Number(s.webhook_at))})`);
+  if (!TTY) return warn("Todavía no ha llegado ningún mensaje de Instagram. Envía un DM a tu cuenta desde otra cuenta y ejecuta `npm run check`.");
+  say("  Ahora la prueba de verdad: desde " + bold("otra") + " cuenta de Instagram (la de un amigo o una secundaria), envía un DM a tu cuenta.");
+  await enter("¿Enviado?");
   for (let i = 0; i < 12; i++) {
-    if (settings(c)?.webhook_at) return ok("It arrived. Open the Inbox in your console: the message is there.");
+    if (settings(c)?.webhook_at) return ok("Ha llegado. Abre la Bandeja de entrada en tu consola: ahí está el mensaje.");
     await new Promise((res) => setTimeout(res, 5000));
   }
-  warn(`Nothing arrived in the last minute. The usual causes: the Meta app isn't published (${notLive(c)}), or ${noHook(c)}.`);
-  info("Fix that in MY-SETUP.md, send another DM, then run `npm run check`.");
+  warn(`No ha llegado nada en el último minuto. Las causas habituales: la app de Meta no está publicada (${notLive(c)}), o ${noHook(c)}.`);
+  info("Corrígelo con MY-SETUP.md, envía otro DM y ejecuta `npm run check`.");
 }
 
 async function setup() {
   say();
-  say(bold("📫 FewChat setup"));
-  say(dim("   Sets everything up on your own Cloudflare account. Safe to stop and run again: it continues where it left off."));
+  say(bold("🧪 Instalación de Creator Lab DM"));
+  say(dim("   Lo configura todo en tu propia cuenta de Cloudflare. Puedes pararlo y volver a ejecutarlo: sigue donde lo dejó."));
 
-  step("Getting this folder ready");
+  step("Preparando esta carpeta");
   const c = readConfig();
   build(c);
-  ok("Tools installed");
+  ok("Herramientas instaladas");
 
-  step("About you");
+  step("Sobre ti");
   await basics(c);
 
   if (LOCAL) {
-    step("Database (local test mode)");
+    step("Base de datos (modo de prueba local)");
     ensureDatabase(c);
     saveConfig(c);
     build(c);
@@ -730,25 +731,25 @@ async function setup() {
     return;
   }
 
-  step("Your Cloudflare account", "Cloudflare runs FewChat for you. Setting up and trying it is free; real use needs Workers Paid, $5 a month.");
+  step("Tu cuenta de Cloudflare", "Cloudflare hace funcionar la app por ti. Instalarla y probarla es gratis; para usarla de verdad necesitas Workers Paid, 5 $ al mes.");
   await signIn(c);
   if (!c.url && workerExists(c.worker_name) && !flag("replace")) {
     throw fail([
-      `Your Cloudflare account already has a Worker called "${c.worker_name}", and this folder didn't create it.`,
-      "Going on would replace it. Pick one:",
-      `  • A different name for this install:   npm run setup -- --name=${c.worker_name}-2`,
-      "  • It's an old FewChat you want to keep using from this folder:   npm run setup -- --replace",
+      `Tu cuenta de Cloudflare ya tiene un Worker llamado "${c.worker_name}" y no lo creó esta carpeta.`,
+      "Si sigo, lo reemplazaría. Elige una opción:",
+      `  • Otro nombre para esta instalación:   npm run setup -- --name=${c.worker_name}-2`,
+      "  • Es una instalación antigua tuya y quieres seguir usándola desde esta carpeta:   npm run setup -- --replace",
     ]);
   }
 
-  step("Database and send queue", "The database keeps your conversations and automations. The queue sends messages in order.");
+  step("Base de datos y cola de envío", "La base de datos guarda tus conversaciones y automatizaciones. La cola envía los mensajes en orden.");
   ensureDatabase(c);
   saveConfig(c);
   build(c);
   ensureQueue(c);
   migrate(c);
 
-  step("Passwords and keys", "Made on this computer, saved in .env, and stored encrypted in your Worker.");
+  step("Contraseñas y claves", "Se crean en este ordenador, se guardan en .env y se almacenan cifradas en tu Worker.");
   const env = readEnv();
   let made = 0;
   for (const [k, make] of [["INBOUND_SECRET", () => hex(16)], ["META_VERIFY_TOKEN", () => hex(16)], ["ADMIN_PASSWORD", password]]) {
@@ -757,55 +758,55 @@ async function setup() {
       made++;
     }
   }
-  ok(made ? `Created ${made} and saved them in .env` : "Already in .env");
+  ok(made ? `Creadas ${made} y guardadas en .env` : "Ya estaban en .env");
 
-  step("Putting FewChat live");
+  step("Publicando Creator Lab DM");
   const first = !c.url;
-  const url = await deploy(c, "first deploy");
+  const url = await deploy(c, "primera publicación");
   if (url && url !== c.url) {
     c.url = url;
     saveConfig(c);
     build(c);
   }
   if (!c.url) {
-    if (!TTY) throw fail(["FewChat was deployed, but I couldn't read its address from Cloudflare.", 'Find it on dash.cloudflare.com → Workers & Pages → your Worker (it ends in .workers.dev), put it in fewchat.config.json as "url", then run `npm run setup` again.']);
-    c.url = await ask("FewChat is live, but I couldn't read its address. Paste it from dash.cloudflare.com → Workers & Pages (it ends in .workers.dev).", { check: (v) => (/^https:\/\/[a-z0-9.-]+$/i.test(v) ? null : "Paste the full address, starting with https://") });
+    if (!TTY) throw fail(["Se publicó, pero no pude leer su dirección en Cloudflare.", 'Búscala en dash.cloudflare.com → Workers & Pages → tu Worker (termina en .workers.dev), ponla en fewchat.config.json como "url" y vuelve a ejecutar `npm run setup`.']);
+    c.url = await ask("Ya está publicado, pero no pude leer su dirección. Pégala desde dash.cloudflare.com → Workers & Pages (termina en .workers.dev).", { check: (v) => (/^https:\/\/[a-z0-9.-]+$/i.test(v) ? null : "Pega la dirección completa, empezando por https://") });
     saveConfig(c);
     build(c);
   }
   pushSecrets(c);
-  if (first) await deploy(c, "second deploy"); // the first one told us the address; this one puts it into FewChat's own links
-  ok(`Live at ${bold(c.url)}`);
+  if (first) await deploy(c, "segunda publicación"); // the first one told us the address; this one puts it into FewChat's own links
+  ok(`Publicado en ${bold(c.url)}`);
   writeSheet(c);
-  if (await webhookAnswers(c)) ok("It answers Instagram's webhook check");
-  else warn("It isn't answering the webhook check yet. A new workers.dev address can take a few minutes: run `npm run check` shortly.");
+  if (await webhookAnswers(c)) ok("Responde a la comprobación del webhook de Instagram");
+  else warn("Aún no responde a la comprobación del webhook. Una dirección workers.dev nueva puede tardar unos minutos: ejecuta `npm run check` en un rato.");
 
-  step("The Meta app", "The part only you can do: a few screens on Meta's developer site.");
+  step("La app de Meta", "La parte que solo puedes hacer tú: unas pantallas en la web de desarrolladores de Meta.");
   await metaApp(c);
   pushSecrets(c);
   const left = placeholders();
-  if (left.length) throw fail(["Something is still not filled in:", ...left.map((l) => `  ${l}`)]);
-  await deploy(c, "final deploy");
+  if (left.length) throw fail(["Todavía falta algo por rellenar:", ...left.map((l) => `  ${l}`)]);
+  await deploy(c, "publicación final");
   writeSheet(c);
-  ok("Meta app connected to FewChat");
+  ok("App de Meta conectada");
   await connectWebhook(c);
 
-  step("Connect your Instagram account");
+  step("Conecta tu cuenta de Instagram");
   await connectInstagram(c);
 
   say();
-  say(bold(green("🎉 FewChat is set up.")));
-  say(`   Console:   ${c.url}/admin/dashboard`);
-  say(`   Next:      make your first automation → README.md, "Your first automation"`);
-  say(`   Any time:  npm run check   ${dim("(is everything working?)")}`);
-  if (!aiScriptReady()) say(dim("   The AI replies (beta) stay off until you write their script: see docs/AI.md. Everything else works without them."));
+  say(bold(green("🎉 Creator Lab DM está instalado.")));
+  say(`   Consola:        ${c.url}/admin/dashboard`);
+  say(`   Siguiente:      crea tu primera automatización → README.md, "Tu primera automatización"`);
+  say(`   Cuando quieras: npm run check   ${dim("(¿funciona todo?)")}`);
+  if (!aiScriptReady()) say(dim("   Las respuestas con IA (beta) siguen apagadas hasta que escribas su guion: mira docs/AI.md. Todo lo demás funciona sin ellas."));
 }
 
 // ----------------------------------------------------------------------------------------------------------- check
 
 async function check() {
   say();
-  say(bold("📫 FewChat check"));
+  say(bold("🧪 Revisión de Creator Lab DM"));
   const c = readConfig();
   build(c);
   let problems = 0;
@@ -816,84 +817,84 @@ async function check() {
   };
 
   const left = placeholders();
-  if (left.length) no("Setup isn't finished", "Run `npm run setup`: it continues where it stopped.");
-  else ok(`Set up for @${c.instagram_handle}`);
+  if (left.length) no("La instalación no ha terminado", "Ejecuta `npm run setup`: sigue donde se quedó.");
+  else ok(`Configurado para @${c.instagram_handle}`);
 
   const who = wrangler(["whoami"]);
   if (!who.ok || /not authenticated|not logged in/i.test(who.out)) {
-    no("Not signed in to Cloudflare on this computer", "Run `npm run setup` and click Allow in the browser tab.");
+    no("No has iniciado sesión en Cloudflare en este ordenador", "Ejecuta `npm run setup` y haz clic en Allow en la pestaña del navegador.");
     return done(problems);
   }
-  ok("Signed in to Cloudflare");
+  ok("Sesión iniciada en Cloudflare");
   if (!c.url || !c.database_id) {
-    no("FewChat hasn't been put live yet", "Run `npm run setup`.");
+    no("Todavía no está publicado", "Ejecuta `npm run setup`.");
     return done(problems);
   }
 
   const page = await get(`${c.url}/privacy`);
-  if (page.status === 200) ok(`Live at ${c.url}`);
-  else no(`${c.url} isn't answering (${page.status || "no connection"})`, "Run `npm run setup` to put it live again. If your internet is down, that's the cause.");
+  if (page.status === 200) ok(`Publicado en ${c.url}`);
+  else no(`${c.url} no responde (${page.status || "sin conexión"})`, "Ejecuta `npm run setup` para volver a publicarlo. Si no tienes internet, esa es la causa.");
 
-  if (await webhookAnswers(c)) ok("Answers Instagram's webhook check");
-  else no("The webhook check fails", "Your Worker doesn't have its keys. Run `npm run setup`: it stores them again.");
+  if (await webhookAnswers(c)) ok("Responde a la comprobación del webhook de Instagram");
+  else no("Falla la comprobación del webhook", "A tu Worker le faltan sus claves. Ejecuta `npm run setup`: las vuelve a guardar.");
 
   const env = readEnv();
   const listed = wrangler(["secret", "list", "--name", c.worker_name]);
   const missing = ["INBOUND_SECRET", "ADMIN_PASSWORD", "META_VERIFY_TOKEN", "META_APP_SECRET"].filter((k) => !listed.out.includes(`"${k}"`));
-  if (listed.ok && missing.length) no(`Missing in the Worker: ${missing.join(", ")}`, missing.includes("META_APP_SECRET") && !env.META_APP_SECRET ? "The Meta app isn't finished. Run `npm run setup`." : "Run `npm run setup`: it stores them again.");
-  else if (listed.ok) ok("Passwords and keys are stored");
+  if (listed.ok && missing.length) no(`Faltan en el Worker: ${missing.join(", ")}`, missing.includes("META_APP_SECRET") && !env.META_APP_SECRET ? "La app de Meta no está terminada. Ejecuta `npm run setup`." : "Ejecuta `npm run setup`: las vuelve a guardar.");
+  else if (listed.ok) ok("Contraseñas y claves guardadas");
 
   const pending = (() => {
     const t = sql(c, `SELECT name FROM ${TRACK}`);
     return t.ok ? migrationFiles().filter((f) => !t.rows.some((r) => r.name === f)) : null;
   })();
-  if (pending === null) no("Couldn't read the database", "Run `npm run setup`.");
-  else if (pending.length) no(`The database is ${pending.length} change${pending.length === 1 ? "" : "s"} behind this folder`, "Run `npm run update`.");
-  else ok("Database is up to date");
+  if (pending === null) no("No pude leer la base de datos", "Ejecuta `npm run setup`.");
+  else if (pending.length) no(`A la base de datos le falta${pending.length === 1 ? "" : "n"} ${pending.length} cambio${pending.length === 1 ? "" : "s"} de esta carpeta`, "Ejecuta `npm run update`.");
+  else ok("La base de datos está al día");
 
   // The Meta app's webhook needs only the app's own id and secret, so it's checked before Instagram is connected too.
   if (c.login === "unified" && c.instagram_app_id && env.META_APP_SECRET) {
     const hook = await graphApp(c, "GET", `/${c.instagram_app_id}/subscriptions`);
     const mine = (hook?.data ?? []).find((x) => x.object === "instagram")?.callback_url === `${c.url}/meta`;
-    if (webhookSet(hook) && mine) ok("The Meta app's webhook points here");
-    else if (hook?.error) no(`Couldn't read the Meta app's webhook (${hook.error.message})`, "Check the App ID in fewchat.config.json and the App secret in .env, then run `npm run check` again.");
-    else no("The Meta app's webhook isn't set to this address", "Run `npm run setup`: it sets it again.");
+    if (webhookSet(hook) && mine) ok("El webhook de la app de Meta apunta aquí");
+    else if (hook?.error) no(`No pude leer el webhook de la app de Meta (${hook.error.message})`, "Revisa el App ID en fewchat.config.json y el App secret en .env, y vuelve a ejecutar `npm run check`.");
+    else no("El webhook de la app de Meta no apunta a esta dirección", "Ejecuta `npm run setup`: lo vuelve a configurar.");
   }
 
   const s = settings(c);
   if (!s?.ig_token) {
-    no("Instagram isn't connected", `Open ${c.url}/login on a computer and click Log in with Instagram.`);
+    no("Instagram no está conectado", `Abre ${c.url}/login en un ordenador y haz clic en Log in with Instagram.`);
     return done(problems);
   }
   const me = await instagram(c, s, "/me?fields=username");
-  if (me?.username) ok(`Instagram connected as @${me.username}`);
-  else no("Instagram refused the saved login", `It expired or was revoked. Open ${c.url}/auth/start and approve again.`);
+  if (me?.username) ok(`Instagram conectado como @${me.username}`);
+  else no("Instagram rechazó el acceso guardado", `Caducó o se revocó. Abre ${c.url}/auth/start y vuelve a aprobarlo.`);
 
   const subs = await instagram(c, s, "/me/subscribed_apps");
   const fields = subs?.data?.[0]?.subscribed_fields ?? [];
-  if (fields.includes("messages") && fields.includes("comments")) ok("Subscribed to your DMs and comments");
-  else if (subs) no("Instagram isn't set to send your DMs and comments here", `Open ${c.url}/auth/start and approve again: that switches them on.`);
+  if (fields.includes("messages") && fields.includes("comments")) ok("Suscrito a tus DMs y comentarios");
+  else if (subs) no("Instagram no está enviando aquí tus DMs y comentarios", `Abre ${c.url}/auth/start y vuelve a aprobar: eso los activa.`);
 
   if (!s.webhook_at) {
-    no("Nothing has ever arrived from Instagram", `Send your account a DM from another account. Still nothing? The Meta app isn't published (${notLive(c)} in MY-SETUP.md), or ${noHook(c)}.`);
+    no("Nunca ha llegado nada de Instagram", `Envía un DM a tu cuenta desde otra cuenta. ¿Sigue sin llegar? La app de Meta no está publicada (${notLive(c)} de MY-SETUP.md), o ${noHook(c)}.`);
   } else if (Date.now() - Number(s.webhook_at) > 24 * 3600_000) {
-    warn(`Nothing has arrived from Instagram since ${ago(Number(s.webhook_at))}`);
-    info("Fine on a quiet account. If people did message you, check the Meta app is still Live and its webhook still points at your address.");
-  } else ok(`Instagram's last delivery: ${ago(Number(s.webhook_at))}`);
+    warn(`No ha llegado nada de Instagram desde ${ago(Number(s.webhook_at))}`);
+    info("Normal en una cuenta tranquila. Si alguien sí te escribió, comprueba que la app de Meta sigue en Live y que su webhook apunta a tu dirección.");
+  } else ok(`Última entrega de Instagram: ${ago(Number(s.webhook_at))}`);
 
   const errors = sql(c, `SELECT kind, COUNT(*) n FROM errors WHERE created_at > ${Date.now() - 24 * 3600_000} GROUP BY kind ORDER BY n DESC LIMIT 5`);
   if (errors.ok && errors.rows.length) {
-    warn(`Problems logged in the last 24 hours: ${errors.rows.map((r) => `${r.kind} (${r.n})`).join(", ")}`);
-    info("A handful is normal (deleted comments, accounts that vanished). Many of one kind: see docs/TROUBLESHOOTING.md.");
-  } else if (errors.ok) ok("No problems logged in the last 24 hours");
+    warn(`Problemas registrados en las últimas 24 horas: ${errors.rows.map((r) => `${r.kind} (${r.n})`).join(", ")}`);
+    info("Unos pocos es normal (comentarios borrados, cuentas que desaparecieron). Muchos de un mismo tipo: mira docs/TROUBLESHOOTING.md.");
+  } else if (errors.ok) ok("Ningún problema registrado en las últimas 24 horas");
 
-  if (aiScriptReady() && env.ANTHROPIC_API_KEY) ok("AI replies (beta) are ready to switch on in the console");
-  else info("AI replies (beta) are off: optional, see docs/AI.md.");
+  if (aiScriptReady() && env.ANTHROPIC_API_KEY) ok("Las respuestas con IA (beta) están listas para activarse en la consola");
+  else info("Las respuestas con IA (beta) están apagadas: son opcionales, mira docs/AI.md.");
   done(problems);
 }
 function done(problems) {
   say();
-  say(problems ? bold(red(`${problems} thing${problems === 1 ? "" : "s"} to fix (above).`)) : bold(green("Everything checks out.")));
+  say(problems ? bold(red(`${problems} cosa${problems === 1 ? "" : "s"} por arreglar (arriba).`)) : bold(green("Todo está en orden.")));
   process.exitCode = problems ? 1 : 0;
 }
 
@@ -901,24 +902,24 @@ function done(problems) {
 
 async function update() {
   say();
-  say(bold("📫 FewChat update"));
+  say(bold("🧪 Actualización de Creator Lab DM"));
   const c = readConfig();
   build(c);
-  if (!c.url || !c.database_id || placeholders().length) throw fail("FewChat isn't set up yet in this folder. Run `npm run setup`.");
-  step("Database");
+  if (!c.url || !c.database_id || placeholders().length) throw fail("Todavía no está instalado en esta carpeta. Ejecuta `npm run setup`.");
+  step("Base de datos");
   migrate(c);
-  step("Putting the new version live");
-  await deploy(c, "update");
-  ok(`Live at ${c.url}`);
+  step("Publicando la nueva versión");
+  await deploy(c, "actualización");
+  ok(`Publicado en ${c.url}`);
   say();
-  say(bold(green("Updated.")) + dim("  Run `npm run check` if you want to be sure."));
+  say(bold(green("Actualizado.")) + dim("  Ejecuta `npm run check` si quieres asegurarte."));
 }
 
 // ------------------------------------------------------------------------------------------------------------ main
 
 const major = Number(process.versions.node.split(".")[0]);
 if (major < 22) {
-  console.error(`FewChat needs Node 22 or newer (you have ${process.versions.node}). Install the current version from https://nodejs.org, then run this again.`);
+  console.error(`Creator Lab DM necesita Node 22 o más nuevo (tienes ${process.versions.node}). Instala la versión actual desde https://nodejs.org y vuelve a ejecutar esto.`);
   process.exit(1);
 }
 
@@ -929,10 +930,10 @@ try {
     build(readConfig());
   } else {
     if (!existsSync(WRANGLER)) {
-      say("Installing FewChat's tools (about a minute, once)…");
+      say("Instalando las herramientas (un minuto, solo la primera vez)…");
       // `npm ci` installs exactly what package-lock.json lists and never rewrites it, so the folder stays clean for updates.
       const r = spawnSync(existsSync(at("package-lock.json")) ? "npm ci --no-audit --no-fund" : "npm install --no-audit --no-fund", { cwd: ROOT, stdio: "inherit", shell: true });
-      if (r.status !== 0) throw fail("Installing the tools failed (see above). Check your internet connection and run `npm run setup` again.");
+      if (r.status !== 0) throw fail("Falló la instalación de las herramientas (mira arriba). Revisa tu conexión a internet y vuelve a ejecutar `npm run setup`.");
     }
     if (MODE === "setup") await setup();
     else if (MODE === "check") await check();
@@ -940,14 +941,14 @@ try {
     else if (MODE === "preflight") {
       build(readConfig());
       const left = placeholders();
-      if (left.length) throw fail(["Setup isn't finished, so nothing was deployed. Run `npm run setup`.", ...left.map((l) => `  ${l}`)]);
-    } else throw fail(`Unknown command "${MODE}". Use: npm run setup, npm run check or npm run update.`);
+      if (left.length) throw fail(["La instalación no ha terminado, así que no se publicó nada. Ejecuta `npm run setup`.", ...left.map((l) => `  ${l}`)]);
+    } else throw fail(`Comando desconocido "${MODE}". Usa: npm run setup, npm run check o npm run update.`);
   }
 } catch (e) {
   if (!(e instanceof Stop)) throw e;
   say();
-  say(e.failed ? red(bold("Stopped: ")) + e.message : yellow(bold("Paused: ")) + e.message);
-  if (e.failed) say(dim("\nNothing is lost. Fix the above and run `npm run setup` again: it continues from here."));
+  say(e.failed ? red(bold("Detenido: ")) + e.message : yellow(bold("En pausa: ")) + e.message);
+  if (e.failed) say(dim("\nNo se pierde nada. Corrige lo de arriba y vuelve a ejecutar `npm run setup`: sigue desde aquí."));
   process.exitCode = e.failed ? 1 : 0;
 } finally {
   rl?.close();
