@@ -50,7 +50,7 @@ Para cambiar de plan: [dash.cloudflare.com](https://dash.cloudflare.com) → Wor
 Abre una terminal. En Mac es la app **Terminal**; en Windows, **PowerShell**. Pega:
 
 ```bash
-git clone https://github.com/TU_USUARIO_DE_GITHUB/creatorlab-dm.git
+git clone https://github.com/crececonjonas-ui/creatorlab-dm.git
 ```
 
 ```bash
