@@ -19,3 +19,6 @@ node_modules/
 .wrangler/
 .backfill/
 .DS_Store
+
+# Guía exportada (se genera desde docs/guia/index.html)
+docs/guia/Guia-Creator-Lab-DM.*
