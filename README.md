@@ -27,7 +27,7 @@ Funciona en tu propia cuenta de Cloudflare con la API oficial de Instagram. Tus 
 | | Coste | Notas |
 | --- | --- | --- |
 | Una cuenta **profesional** de Instagram | Gratis | Empresa o Creador. Cámbiala en la app de Instagram: Configuración → Tipo de cuenta y herramientas. |
-| Una cuenta de Facebook | Gratis | Se usa una vez, para registrar tu propia app en Meta. Instagram lo exige a cualquier herramienta de DMs. |
+| Una cuenta de Facebook **sin restricciones de publicidad** | Gratis | Se usa una vez, para registrar tu propia app en Meta. Instagram lo exige a cualquier herramienta de DMs. Compruébalo antes en [business.facebook.com/business-support-home](https://business.facebook.com/business-support-home) → Ver mis cuentas: no debe poner «Cuenta restringida» (ver [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)). |
 | Una cuenta de Cloudflare | 5 $ al mes | Es donde funciona la app. La instalación te la crea. Instalar y probar es gratis; el uso real necesita Workers Paid. |
 | Un ordenador con Node.js 22 o más nuevo | Gratis | Mac, Windows o Linux. Descárgalo de [nodejs.org](https://nodejs.org) (el botón grande «LTS»). |
 

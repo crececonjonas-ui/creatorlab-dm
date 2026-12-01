@@ -17,7 +17,7 @@ Check, and help with whatever is missing:
 
 - `node -v` is 22 or newer. If not: nodejs.org, the LTS installer, then reopen the terminal.
 - They have an **Instagram professional account** (Business or Creator). In the Instagram app: Settings → Account type and tools → Switch to professional account. Free.
-- They have a **Facebook account** they can log in to (for Meta's developer site).
+- They have a **Facebook account** they can log in to (for Meta's developer site). Ask them to check it isn't ad-restricted first: business.facebook.com/business-support-home → "Ver mis cuentas" must not say "Cuenta restringida". A restricted profile can create the Meta app but can't create or connect a business portfolio ("Se ha restringido tu acceso a la publicidad" / "Tu cuenta ahora está restringida"), and Unified login requires one: stop there, don't retry, and point them to docs/TROUBLESHOOTING.md ("Mi Facebook tiene la publicidad restringida"). Never suggest a second Facebook account.
 - A **Cloudflare account** is created during setup if they don't have one. Setting up and trying FewChat is free; real use needs Workers Paid, $5 a month. Tell them now, so it isn't a surprise later.
 
 ## 1. Three answers

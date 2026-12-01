@@ -38,6 +38,16 @@ Son los pasos de `MY-SETUP.md`. El número de paso es donde mirar.
 | Tu cuenta de Instagram no aparece en la lista de Meta al iniciar sesión | Aún no está en tu portfolio empresarial: business.facebook.com/settings → Instagram accounts → Add (paso 3). |
 | Meta no te deja publicar (o pasar a Live) | Te dice qué falta, normalmente la URL de la política de privacidad, el icono o la categoría en App settings → Basic. |
 | Meta habla de App Review | Puedes saltártelo. Para una cuenta de Instagram tuya basta con el acceso estándar. |
+| «Se ha restringido tu acceso a la publicidad» o «Tu cuenta ahora está restringida» al crear o conectar el portfolio empresarial | **Tu Facebook tiene una restricción publicitaria** (aunque tu perfil esté bien). Con ella Meta no deja crear ni conectar portfolios, y las apps nuevas de Instagram lo exigen. No es un fallo de Creator Lab DM y no se puede saltar. Mira «Mi Facebook tiene la publicidad restringida» más abajo. |
+
+## Mi Facebook tiene la publicidad restringida
+
+Compruébalo **antes de empezar**: entra en [business.facebook.com/business-support-home](https://business.facebook.com/business-support-home) → **Ver mis cuentas**. Si al lado de tu nombre pone **«Cuenta restringida»**, Meta no te dejará terminar la instalación.
+
+- **Pide la revisión:** en esa misma página, entra en tu cuenta y pulsa **«Solicitar revisión»** o **«Revisar perfil de Facebook»**. Activa antes la **verificación en dos pasos** de Facebook (Centro de cuentas → Contraseña y seguridad).
+- **Si el botón da «Se ha producido un error»:** pruébalo desde el móvil (Meta Business Suite → ☰ → Configuración → Ayuda y comentarios → Servicio de ayuda) y, si sigue igual, usa **Informar de un problema** en esa misma pantalla.
+- **No crees una cuenta de Facebook nueva** para saltarte el bloqueo: va contra las normas de Meta y puede empeorar la restricción de tu cuenta principal.
+- **Alternativa legítima:** que la app y el portfolio los cree el Facebook de otra persona de confianza de tu equipo; tú gestionas todo luego desde la consola.
 
 ## No llegan los mensajes
 

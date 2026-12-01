@@ -493,7 +493,7 @@ ${triggersOf(t)
                 : ""
             }</div>`,
           )
-          .join("")}${admin ? `<button type="button" class="au-fd new" onclick="auFolder('create')">${icon("plus", 18, 1.8)}New Folder</button>` : ""}</div>`;
+          .join("")}${admin ? `<button type="button" class="au-fd new" onclick="auFolder('create')">${icon("plus", 18, 1.8)}Nueva carpeta</button>` : ""}</div>`;
   const sortLink = (k: string, l: string, cls = "") => {
     const on = sort === k;
     const next = on && order === "desc" ? "asc" : "desc";
