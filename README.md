@@ -200,4 +200,4 @@ node scripts/fc.mjs # gestiona automatizaciones desde la terminal
 
 [MIT](LICENSE). Creator Lab DM es una versión adaptada para la comunidad Creator Lab de [FewChat](https://github.com/jasonc00person/fewchat), creado por [@jasoncooperson](https://www.instagram.com/jasoncooperson/).
 
-Es un proyecto independiente. No está afiliado, respaldado ni patrocinado por Manychat, Meta, Instagram, Cloudflare, Anthropic o Skool. Sus nombres son marcas de sus dueños y se usan aquí solo para decir con qué funciona.
+No es la versión oficial de FewChat: Jason Cooperson no la mantiene ni le da soporte, y las dudas sobre esta versión van a la comunidad Creator Lab. Es un proyecto independiente. No está afiliado, respaldado ni patrocinado por Manychat, Meta, Instagram, Cloudflare, Anthropic o Skool. Sus nombres son marcas de sus dueños y se usan aquí solo para decir con qué funciona.
